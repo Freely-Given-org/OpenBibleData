@@ -36,7 +36,7 @@ def dcWordIndexRecords(state, relativeFolder=''):
         fields=row.split('\t')
         match=re.fullmatch(r'([A-Z0-9]{3})_(\d+):(\d+[a-z]?)w(\d+)',fields[0])
         assert match, fields[0]
-        book=state.OET_SOURCE_BOOK_ALIASES.get(match[1],match[1])
+        book=match[1]
         if bible is None or book not in bible or ('ALL' not in selected and book not in selected):continue
         records.append(dict(word=fields[1],language='Latin' if book=='LAO' else 'Greek',
             href=f'{relativeFolder}{book}_C{match[2]}.htm#W{number}',

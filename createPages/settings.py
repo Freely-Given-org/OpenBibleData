@@ -87,8 +87,8 @@ class State:
     SITE_ABBREVIATION = 'OBD'
     SITE_COPYRIGHT = "copyright © 2023–2026"
 
-    OET_VERSION_NUMBER_STRING = 'v0.49.6' # Incremented on most runs when there's been changes or updates to the text of the OET-RV or OET-LV
-    OBD_PROGRAM_VERSION_NUMBER_STRING = 'v3.7.2' # Incremented after most updates to OBD web page generation code
+    OET_VERSION_NUMBER_STRING = 'v0.49.8' # Incremented on most runs when there's been changes or updates to the text of the OET-RV or OET-LV
+    OBD_PROGRAM_VERSION_NUMBER_STRING = 'v3.7.4' # Incremented after most updates to OBD web page generation code
 
     TEST_MODE_FLAG = True # Writes smaller website subset into DEBUG_DESTINATION_FOLDER_PATH if True
     TEST_OT_BOOK_LIST = ['PSA']
@@ -107,6 +107,7 @@ class State:
     REUSE_EXISTING_WORD_PAGES_FLAG = TEST_MODE_FLAG and not NEW_BOOK_IN_TEST_LIST_FLAG # Don't recreate word pages (dangerous for main site coz no ilr!!!)
     ALL_TEST_REFERENCE_PAGES_FLAG = False # If have TEST_MODE_FLAG, make ALL word/lemma pages, or just the RELEVANT ones
     UPDATE_ACTUAL_SITE_WHEN_BUILT_FLAG = True # The pages are initially built in a tmp folder so need to be copied to the final destination
+
     CREATE_SEARCH_INDEX_FLAG = True # Build native search alongside pages before publication
     SEARCH_CACHE_MIB = 64 # Conservative decoded-asset budget in each browser worker
     SEARCH_FETCH_CONCURRENCY = 6 # Maximum simultaneous book/version scans
@@ -114,7 +115,6 @@ class State:
     # DC lists group source folders/word tables; LAO is displayed after COL below.
     OET_RV_DC_BOOK_LIST = ['TOB','JDT','ESG','WIS','SIR','BAR','MA1','MA2','MA3','MA4','MAN','GES','LES','DNG','PS2','LAO']
     OET_LV_DC_BOOK_LIST = ['TOB','JDT','ESG','WIS','SIR','BAR','MA1','MA2','MA3','MA4','MAN','GES','DNG','PS2','PSS','ODE','LAO']
-    OET_SOURCE_BOOK_ALIASES = {'ES1': 'GES', 'ES2': 'LES', 'DAG': 'DNG'} # Source filenames → BOS book identities
 
     SUBSTITUTED_VERSIONS_FOLDER = Path(__file__).resolve().parent.parent / '.cache' / 'substitutedVersions'
 
@@ -138,14 +138,14 @@ class State:
                             'EZR','EST','NEH', 'HAG','ZEC','MAL',
                             ]
     assert len(OET_OT_BOOK_ORDER) == 39
-    # Rough narrative-setting order, keeping related texts and source aliases together.
+    # Rough narrative-setting order, keeping related texts together. All entries are BOS book codes.
     # WIS follows its Solomonic voice; JDT and the ODE anthology have no single historical slot.
     # The following are not necessarily all included in the OET.
     OET_APOCRYPHA_BOOK_ORDER = ['PS2','WIS',
                             'TOB','MAN',
                             'BAR','LJE',
-                            'DNG','DAG','SUS','PAZ','BEL',
-                            'GES','ES1','LES','ES2',
+                            'DNG','SUS','PAZ','BEL',
+                            'GES','LES',
                             'ESG','ESA','JDT',
                             'MA3','SIR','MA1','MA2','MA4',
                             'PSS','ODE']

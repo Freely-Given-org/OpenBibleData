@@ -146,13 +146,12 @@ class OETDCTests(unittest.TestCase):
         self.assertTrue(set(State.OET_RV_DC_BOOK_LIST + State.OET_LV_DC_BOOK_LIST)
             <= set(State.OET_APOCRYPHA_BOOK_ORDER) | {'LAO'})
 
-    def test_explicit_source_aliases_load_greek_esdras_and_daniel(self):
+    def test_bos_coded_sources_load_greek_esdras_and_daniel(self):
         folder = Path(self.state.BibleLocations['OET-LV-DC'])
-        for source in ('ES1','DAG'):
-            BBB = State.OET_SOURCE_BOOK_ALIASES[source]
-            (folder / f'OET-LV_{source}.ESFM').write_text(
-                f'\\id {"1ES" if source == "ES1" else source}\n\\rem ESFM v0.6 {source}\n'
-                f'\\h {source}\n\\mt1 {source}\n\\c 1\n\\p\n\\v 1 Example.\n')
+        for BBB, usfm in (('GES','1ES'), ('DNG','DAG')):
+            (folder / f'OET-LV_{BBB}.ESFM').write_text(
+                f'\\id {usfm}\n\\rem ESFM v0.6 {BBB}\n'
+                f'\\h {BBB}\n\\mt1 {BBB}\n\\c 1\n\\p\n\\v 1 Example.\n')
             self.state.booksToLoad['OET-LV'].append(BBB)
         bible = self.load()
         self.assertTrue({'GES','DNG'} <= set(bible.books))
@@ -161,9 +160,9 @@ class OETDCTests(unittest.TestCase):
     def prepareRV(self):
         folder = self.root / 'ReadersVersion'
         folder.mkdir()
-        for source, usfm in (('ES1','1ES'), ('ES2','2ES'), ('DAG','DAG'), ('PS2','PS2')):
-            (folder / f'OET-RV_{source}.ESFM').write_text(
-                f'\\id {usfm}\n\\h {source}\n\\mt1 {source}\n'
+        for BBB, usfm in (('GES','1ES'), ('LES','2ES'), ('DNG','DAG'), ('PS2','PS2')):
+            (folder / f'OET-RV_{BBB}.ESFM').write_text(
+                f'\\id {usfm}\n\\h {BBB}\n\\mt1 {BBB}\n'
                 '\\is1 Introduction\n\\ip Example introduction.\n'
                 '\\c 1\n\\s1 Example section\n\\p\n\\v 1 Example verse.\n')
         self.state.BibleVersions = ['OET-RV']
@@ -187,7 +186,7 @@ class OETDCTests(unittest.TestCase):
         self.state.LOAD_RESOURCES_FROM_PICKLES_FLAG = True
         Bibles.preloadVersions(self.state)
         self.assertEqual(set(self.state.preloadedBibles['OET-RV'].books), {'GES','LES','DNG','PS2'})
-        self.assertEqual(self.state.preloadedBibles['OET-RV']._OBDSourceBookAliases, State.OET_SOURCE_BOOK_ALIASES)
+        self.assertEqual(self.state.preloadedBibles['OET-RV']._OBDBookCodes, 'BOS')
 
     def test_newer_dc_source_or_table_invalidates_combined_cache(self):
         bible = self.load()

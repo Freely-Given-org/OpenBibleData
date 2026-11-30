@@ -167,7 +167,6 @@ def createDCWordPages(level: int, folder: Path, state) -> None:
         match = re.fullmatch(r'([A-Z0-9]{3})_(\d+):(\d+[a-z]?)w(\d+)', fields[0])
         assert match, f'{DC_WORD_TABLE} row {number}: invalid reference {fields[0]!r}'
         BBB, C, V, word = match.groups()
-        BBB = state.OET_SOURCE_BOOK_ALIASES.get(BBB, BBB)
         if BBB not in loadedBooks or ('ALL' not in selectedBooks and BBB not in selectedBooks):
             continue
         verse = re.fullmatch(r'(\d+)([a-z]?)',V)

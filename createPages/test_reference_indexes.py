@@ -133,12 +133,12 @@ class ReferenceIndexTests(unittest.TestCase):
         hebrew=['GEN_1:1w1','w','','','','','אֵת','אֵת',r'\untr DOM\untr*','','','','','','','','','','']
         self.assertEqual(wordIndexRecord('Heb','dom.htm','אֵת',hebrew)['gloss'],'DOM')
 
-    def test_dc_search_preserves_aliases_row_anchors_and_latin_without_transliteration(self):
+    def test_dc_search_preserves_bos_codes_row_anchors_and_latin_without_transliteration(self):
         self.state.preloadedBibles['OET-LV'].update({'GES':object(),'LAO':object()})
         self.state.booksToLoad['OET-LV']=['GES','LAO']
         self.state.OETRefData['word_tables']['OET-LV_DC_word_table.tsv']=['header']+[
             '\t'.join([ref,word,'lemma','morphology','lexicon gloss',gloss,'draft','source','[]','source ref','source file','',''])
-            for ref,word,gloss in [('ES1_1:1w2','λόγος','word'),('LAO_1:1w1','Paulus','Paul'),('TOB_1:1w1','λόγος','omitted')]]
+            for ref,word,gloss in [('GES_1:1w2','λόγος','word'),('LAO_1:1w1','Paulus','Paul'),('TOB_1:1w1','λόγος','omitted')]]
         records=dcWordIndexRecords(self.state,'../DCWrd/')
         self.assertEqual(len(records),2)
         self.assertEqual(records[0]['href'],'../DCWrd/GES_C1.htm#W1')

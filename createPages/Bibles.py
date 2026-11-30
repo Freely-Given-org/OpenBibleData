@@ -375,9 +375,8 @@ def preloadVersions( state:State ) -> int:
                             else: # for Bibles
                                 newBibleObj = BibleOrgSysGlobals.unpickleObject( pickleFilename, pickleFolderPath )
                                 if (versionAbbreviation == 'OET-RV'
-                                    and hasattr(state, 'OET_SOURCE_BOOK_ALIASES')
-                                    and getattr(newBibleObj, '_OBDSourceBookAliases', None) != state.OET_SOURCE_BOOK_ALIASES):
-                                    raise SourceManifestMismatch('OET-RV cache predates the configured source book aliases')
+                                    and getattr(newBibleObj, '_OBDBookCodes', None) != 'BOS'):
+                                    raise SourceManifestMismatch('OET-RV cache predates BOS-coded source filenames')
                                 if (versionAbbreviation == 'OET-LV'
                                     and 'OET-LV-DC' in state.BibleLocations
                                     and getattr(newBibleObj, 'DCsourceFolder', None) != state.BibleLocations['OET-LV-DC']):
@@ -673,12 +672,11 @@ def preloadVersion( versionAbbreviation:str, folderOrFileLocation:str, state:Sta
         thisBible.loadAuxiliaryFiles = True
         if versionAbbreviation in ('OET-RV','OET-LV'):
             thisBible.preload()
-            # Explicit source aliases retain Greek Esdras/Daniel identities;
-            # generic USFM discovery does not recognise the source's DAG id.
+            # OET source filenames use BOS book codes (e.g. OET-RV_DNG.ESFM), so take them directly;
+            # generic USFM discovery does not recognise the USFM DAG id.
             sourceFiles = {}
             for path in Path(folderOrFileLocation).glob(f'{versionAbbreviation}_*.ESFM'):
-                sourceBBB = path.stem.removeprefix(f'{versionAbbreviation}_')
-                BBB = state.OET_SOURCE_BOOK_ALIASES.get(sourceBBB, sourceBBB)
+                BBB = path.stem.removeprefix(f'{versionAbbreviation}_')
                 assert BBB not in sourceFiles, f'Duplicate {versionAbbreviation} source for {BBB}: {path}'
                 sourceFiles[BBB] = path.name
             for BBB in sourceFiles:
@@ -686,7 +684,7 @@ def preloadVersion( versionAbbreviation:str, folderOrFileLocation:str, state:Sta
             thisBible.availableBBBs = set(sourceFiles)
             thisBible.possibleFilenameDict = sourceFiles
             thisBible.maximumPossibleFilenameTuples = list(sourceFiles.items())
-            thisBible._OBDSourceBookAliases = state.OET_SOURCE_BOOK_ALIASES.copy()
+            thisBible._OBDBookCodes = 'BOS' # Marks caches built from BOS-coded source filenames
             requested = sourceFiles if 'ALL' in state.booksToLoad[versionAbbreviation] else state.booksToLoad[versionAbbreviation]
             for BBB in requested:
                 if BBB in sourceFiles: # Other books belong to the other LV source folders.

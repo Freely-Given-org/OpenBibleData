@@ -170,6 +170,7 @@ OTLemmaGlossesDict/OTLemmaGlossesCountDict are now populated during
     2026-11-26 Head word-form occurrence lists 'All uses (n)' since they include the current word (was 'Other uses (n-1)').
     2026-11-26 List up to 150 (was 100) uses of an identical word form before truncating to the first 50.
     2026-11-26 Likewise list up to 150 (was 100) uses of a Greek or Hebrew lemma before truncating to the first 50.
+    2026-11-26 Say 'this word form' rather than 'identical word form' in word-form occurrence headings.
 """
 from pathlib import Path
 import os
@@ -2198,7 +2199,7 @@ This is all part of the commitment of the <em>Open English Translation</em> team
             assert '\\' not in wordGlossesStr
         if len(thisWordNumberList) > 150: # too many to list
             maxWordsToShow = 50
-            wordsHtml = f'{wordsHtml}\n<h2>Showing the first {maxWordsToShow} out of {len(thisWordNumberList):,} uses of identical word form {hebrewWord} <small>({tidyMorphologyFields})</small> in the Hebrew originals</h2>'
+            wordsHtml = f'{wordsHtml}\n<h2>Showing the first {maxWordsToShow} out of {len(thisWordNumberList):,} uses of this word form {hebrewWord} <small>({tidyMorphologyFields})</small> in the Hebrew originals</h2>'
             if numWordOETGlossesList > 1:
                 wordsHtml = f'''{wordsHtml}\n<p class="summary">In the <em>OET-LV</em>, the word form ‘{hebrewWord}’ <small>({tidyMorphologyFields})</small> has {numWordOETGlossesList:,} different glosses: {wordGlossesStr}.</p>'''
                 # if wordVLTGlossesList != wordOETGlossesList:
@@ -2212,7 +2213,7 @@ This is all part of the commitment of the <em>Open English Translation</em> team
         else: # we can list all uses of the word
             maxWordsToShow = 150
             if len(thisWordNumberList) == 1:
-                wordsHtml = f'{wordsHtml}\n<h2>Only use of identical word form ‘{hebrewWord}’ <small>({tidyMorphologyFields})</small> in the Hebrew originals</h2>'
+                wordsHtml = f'{wordsHtml}\n<h2>Only use of this word form ‘{hebrewWord}’ <small>({tidyMorphologyFields})</small> in the Hebrew originals</h2>'
                 # hebLemmaWordRowsList = state.OETRefData['OTLemmaRowNumbersDict'][noCantillations]
                 # lemmaFormsList = sorted( state.OETRefData['OTLemmaFormsDict'][noCantillations] )
                 # if len(hebLemmaWordRowsList) == 1:
@@ -2221,7 +2222,7 @@ This is all part of the commitment of the <em>Open English Translation</em> team
                 #     assert len(morphemeGlossesList) == 1
                 #     html = f'''{html.replace(morphemeLink, f'{morphemeLink}<sup>*</sup>')}\n<p class="note"><sup>*</sup>Note: This is also the only occurrence of the word root <small>(lemma)</small> '{lemma}' in the Hebrew originals.</p>'''
             elif len(thisWordNumberList) > 1:
-                wordsHtml = f'{wordsHtml}\n<h2>All uses ({len(thisWordNumberList):,}) of identical word form {hebrewWord} <small>({tidyMorphologyFields})</small> in the Hebrew originals</h2>'
+                wordsHtml = f'{wordsHtml}\n<h2>All uses ({len(thisWordNumberList):,}) of this word form {hebrewWord} <small>({tidyMorphologyFields})</small> in the Hebrew originals</h2>'
             if numWordOETGlossesList > 1:
                 wordsHtml = f'''{wordsHtml}\n<p class="summary">In the <em>OET-LV</em>, the word form ‘{hebrewWord}’ <small>({tidyMorphologyFields})</small> has {numWordOETGlossesList:,} different glosses: {wordGlossesStr}.</p>'''
                 # if wordVLTGlossesList != wordOETGlossesList:
@@ -3445,7 +3446,7 @@ This is all part of the commitment of the <em>Open English Translation</em> team
             thisWordNumberList = state.OETRefData['NTFormUsageDict'][(greekWord,roleLetter,morphology)]
             if len(thisWordNumberList) > 150: # too many to list
                 maxWordsToShow = 50
-                wordsHtml = f'{wordsHtml}\n<h2>Showing the first {maxWordsToShow} out of {len(thisWordNumberList):,} uses of identical word form {greekWord} <small>({tidyRoleMorphology})</small> in the Greek originals</h2>'
+                wordsHtml = f'{wordsHtml}\n<h2>Showing the first {maxWordsToShow} out of {len(thisWordNumberList):,} uses of this word form {greekWord} <small>({tidyRoleMorphology})</small> in the Greek originals</h2>'
                 if numWordOETGlossesList > 1:
                     wordsHtml = f'''{wordsHtml}\n<p class="summary">In the <em>OET-LV</em>, the word form ‘{greekWord}’ <small>({tidyRoleMorphology})</small> has {numWordOETGlossesList:,} different glosses: {wordOETGlossesStr}.</p>'''
                     if wordVLTGlossesList != wordOETGlossesList:
@@ -3458,7 +3459,7 @@ This is all part of the commitment of the <em>Open English Translation</em> team
             else: # we can list all uses of the word
                 maxWordsToShow = 150
                 if len(thisWordNumberList) == 1:
-                    wordsHtml = f'{wordsHtml}\n<h2>Only use of identical word form {greekWord} <small>({tidyRoleMorphology})</small> in the Greek originals</h2>'
+                    wordsHtml = f'{wordsHtml}\n<h2>Only use of this word form {greekWord} <small>({tidyRoleMorphology})</small> in the Greek originals</h2>'
                     # grkLemmaWordRowsList = state.OETRefData['NTLemmaDict'][lemma]
                     # lemmaFormsList = sorted( state.OETRefData['NTLemmaFormsDict'][lemma] )
                     # if len(grkLemmaWordRowsList) == 1:
@@ -3467,7 +3468,7 @@ This is all part of the commitment of the <em>Open English Translation</em> team
                     #     assert len(lemmaGlossesList) == 1
                     #     html = f'''{html.replace(lemmaLink, f'{lemmaLink}<sup>*</sup>')}\n<p class="note"><sup>*</sup>Note: This is also the only occurrence of the word root <small>(lemma)</small> '{lemma}' in the Greek originals.</p>'''
                 else:
-                    wordsHtml = f'{wordsHtml}\n<h2>All uses ({len(thisWordNumberList):,}) of identical word form {greekWord} <small>({tidyRoleMorphology})</small> in the Greek originals</h2>'
+                    wordsHtml = f'{wordsHtml}\n<h2>All uses ({len(thisWordNumberList):,}) of this word form {greekWord} <small>({tidyRoleMorphology})</small> in the Greek originals</h2>'
                 if numWordOETGlossesList > 1:
                     wordsHtml = f'''{wordsHtml}\n<p class="summary">In the <em>OET-LV</em>, the word form ‘{greekWord}’ <small>({tidyRoleMorphology})</small> has {numWordOETGlossesList:,} different glosses: {wordOETGlossesStr}.</p>'''
                     if wordVLTGlossesList != wordOETGlossesList:
