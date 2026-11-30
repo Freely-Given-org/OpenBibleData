@@ -12,6 +12,8 @@
 //!                    following the OET-RV `\toc3` abbreviations
 //!     2026-11-26 Let OET-LV word links include the subscript vowels (ₐ ₑ ᵢ ₒ ᵤ), Ş Ţ Ⱪ Ī Ū, and '?'
 //!                    (as in 'Haʸrōᵢdaʸs', 'Şīḩōn' and 'Babulōn/(Bāⱱel?)'), which used to cut the link short
+//!     2026-11-27 Expect BOS book codes (e.g., DNG, GES) in the DC word table references,
+//!                    and report a wrong column count separately from a wrong reference
 //!
 //! The PyO3 wrappers that expose these functions to Python live in `lib.rs`
 //! (they pull rows out of `state.OETRefData` and build/inspect BOS
@@ -131,9 +133,11 @@ pub fn liven_dc_word_links(
         let number: i64 = captures[2].parse().map_err(|e| format!("{bbb} DC word number: {e}"))?;
         let row = get_row(number).map_err(|e| format!("OET-LV {bbb} DC word {number}: {e}"))?;
         let fields: Vec<&str> = row.split('\t').collect();
-        let source_bbb = match bbb { "GES" => "ES1", "DNG" => "DAG", _ => bbb };
-        if fields.len() != 13 || !fields[0].starts_with(&format!("{source_bbb}_")) {
-            return Err(format!("OET-LV {bbb} DC word {number}: expected a 13-column {bbb} row, got {row:?}"));
+        if fields.len() != 13 {
+            return Err(format!("OET-LV {bbb} DC word {number}: expected a 13-column row, got {} columns in {row:?}", fields.len()));
+        }
+        if !fields[0].starts_with(&format!("{bbb}_")) {
+            return Err(format!("OET-LV {bbb} DC word {number}: expected a {bbb}_ reference, got {:?} in {row:?}", fields[0]));
         }
         let chapter = fields[0].split_once('_').unwrap().1.split_once(':')
             .ok_or_else(|| format!("OET-LV {bbb} DC word {number}: invalid reference {}", fields[0]))?.0;
@@ -191,7 +195,7 @@ const OET_BOOK_ABBREVIATIONS: &[(&str, &str, &str, &str, &str)] = &[
     ("HAB", "", "HAV", "Hav", "Havakuk (which is closer to the Hebrew חֲבַקּוּק/Ḩₐⱱaqqūq)"),
     ("ZEP", "", "TSEF", "Tsef", "Tsefanyah (which is closer to the Hebrew צְפַנְיָה/Tsəfanyāh)"),
     ("ZEC", "", "ZEK", "Zek", "Zekaryah (which is closer to the Hebrew זְכַרְיָה/Zəkaryāh)"),
-    // DC (the OET-RV DAG/ES1/ES2 files are the BOS DNG/GES/LES books)
+    // DC
     ("TOB", "", "TOVI", "Tovi", "Tovi (commonly called ‘Tobit’)"),
     ("JDT", "", "YDT", "Ydt", "Yehudit (commonly called ‘Judith’)"),
     ("ESG", "", "ESG", "EsG", "Ester (Greek) (commonly called ‘Greek Esther’)"),
@@ -301,7 +305,7 @@ const OET_BOOK_NAMES: &[(&str, &str)] = &[
     ("JN2", "2 Yohan/(John)"),
     ("JN3", "3 Yohan/(John)"),
     ("JDE", "Yehudah/(Jude)"),
-    // DC (the OET-RV DAG/ES1/ES2 files are the BOS DNG/GES/LES books)
+    // DC
     ("TOB", "Tovi/(Tobit)"),
     ("JDT", "Yehudit/(Judith)"),
     ("ESG", "Greek Ester/(Greek Esther)"),
@@ -1772,12 +1776,19 @@ mod tests {
     }
 
     #[test]
-    fn dc_links_translate_source_book_aliases_and_reject_wrong_book_rows() {
-        let get_row = |_| Ok("DAG_1:2w3\tλόγος\tλέγω\t\tword\tword\tlexical\tSource\t[]\tDAG_1:2\tsource.xml\t\t".to_string());
+    fn dc_links_use_bos_book_codes_and_reject_wrong_book_rows() {
+        // The DC word table uses BOS book codes (e.g., DNG, not the USFM DAG)
+        let get_row = |_| Ok("DNG_1:2w3\tλόγος\tλέγω\t\tword\tword\tlexical\tSource\t[]\tSUS_1:2\tsource.xml\t\t".to_string());
         let html = liven_dc_word_links("word¦1", 2, "DNG", &get_row, true).unwrap();
         assert!(html.contains("DCWrd/DNG_C1.htm#W1"));
         let error = liven_dc_word_links("word¦1", 2, "PSS", &get_row, true).unwrap_err();
-        assert!(error.contains("OET-LV PSS DC word 1"));
+        assert!(error.contains("OET-LV PSS DC word 1: expected a PSS_ reference, got \"DNG_1:2w3\""), "{error}");
+        // The old USFM-style DAG reference is now rejected
+        let old_row = |_| Ok("DAG_1:2w3\tλόγος\tλέγω\t\tword\tword\tlexical\tSource\t[]\tDAG_1:2\tsource.xml\t\t".to_string());
+        assert!(liven_dc_word_links("word¦1", 2, "DNG", &old_row, true).is_err());
+        let short_row = |_| Ok("DNG_1:2w3\tλόγος".to_string());
+        let error = liven_dc_word_links("word¦1", 2, "DNG", &short_row, true).unwrap_err();
+        assert!(error.contains("expected a 13-column row, got 2 columns"), "{error}");
     }
 
     #[test]
@@ -1803,8 +1814,7 @@ mod tests {
     fn dc_colours_cover_additional_greek_books_but_do_not_infer_latin_grammar() {
         for bbb in ["TOB", "JDT", "ESG", "WIS", "SIR", "BAR", "LJE", "S3Y", "SUS",
             "BEL", "MA1", "MA2", "MA3", "MA4", "GES", "DNG", "MAN", "PS2", "PSS", "ODE", "LAO"] {
-            let source = match bbb { "GES" => "ES1", "DNG" => "DAG", _ => bbb };
-            let get_row = |_| Ok(format!("{source}_1:1w1\tword\tword\tN-NSM\tword\tword\tdraft\tsource\t[]\t{source}_1:1\tsource\t\t"));
+            let get_row = |_| Ok(format!("{bbb}_1:1w1\tword\tword\tN-NSM\tword\tword\tdraft\tsource\t[]\t{bbb}_1:1\tsource\t\t"));
             let html = liven_dc_word_links("word¦1", 2, bbb, &get_row, true).unwrap();
             assert!(html.contains(&format!("DCWrd/{bbb}_C1.htm#W1")));
             assert_eq!(html.contains("class=\"grkNom\""), bbb != "LAO", "{bbb}");
