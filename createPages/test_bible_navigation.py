@@ -11,6 +11,7 @@ CHANGELOG:
     2026-11-12 Check that reading pages get static bars with no fragment-following CSS.
     2026-11-12 Whole-document pages get a chapter bar but no verse bar.
     2026-11-18 Only the bottom bar of selection-only pages is enlarged.
+    2026-11-27 Generated rows show the book abbreviation (with any traditional one), not the BOS book code.
 """
 from pathlib import Path
 from hashlib import sha256
@@ -28,12 +29,12 @@ from xml.etree import ElementTree
 
 
 class StaticReferenceNavigationTests(unittest.TestCase):
-    def page(self,mode='byC',chapter='1',verse='1',counts=(4,),chapterBar=''):
+    def page(self,mode='byC',chapter='1',verse='1',counts=(4,),chapterBar='',book='MRK',version='OET'):
         attrs=f' data-chapter="{chapter}" data-verse="{verse}"' if chapter else ''
         verses=''.join(f'<span id="C{c}V{v}">{v}</span>'
             for c,count in enumerate(counts,1) for v in range(1,count+1))
         return ('<html><head></head><body><div class="header" id="bibleNavigation"'
-            f' data-mode="{mode}" data-version="OET" data-test="true" data-book="MRK"{attrs}>'
+            f' data-mode="{mode}" data-version="{version}" data-test="true" data-book="{book}"{attrs}>'
             '<p class="wrkLst"><b aria-current="true">OET</b></p>'
             '<p class="viewLst"><b aria-current="true">By Chapter</b></p></div><!--header-->'
             '<p class="bkLst">TEST OET <span class="selectedBook">MARK</span></p><!--bkLst-->'
@@ -105,7 +106,25 @@ class StaticReferenceNavigationTests(unittest.TestCase):
             with self.subTest(mode=mode,chapter=chapter):
                 self.assertNotIn('bibleReferenceChoices',addReferenceNavigation(self.page(mode=mode,chapter=chapter)))
         page=self.page(mode='ilr',chapterBar='<p class="chLst"><a href="C2V1.htm">Sg2</a></p><!--chLst-->')
-        self.assertIn('<p class="chLst">TEST InterlinearVerse MRK <a',addReferenceNavigation(page))
+        self.assertIn('<p class="chLst">TEST InterlinearVerse MARK <a',addReferenceNavigation(page))
+
+    def test_generated_rows_show_any_traditional_book_abbreviation(self):
+        kefa='2\u202f<span title="Kefa (commonly called ‘Peter’)">KEF</span> (2\u202fPET)'
+        page=addReferenceNavigation(self.page(mode='byC',book='PE2'))
+        row=re.search(r'<p class="vsLst bibleReferenceChoices"[^>]*>(.*?)<span data-nav-verse',page)[1]
+        self.assertEqual(row,f'TEST\u2003OET {kefa} 1')
+        page=addReferenceNavigation(self.page(mode='ilr',book='PE2',chapterBar='<p class="chLst"><a href="C2V1.htm">C2</a></p><!--chLst-->'))
+        self.assertIn(f'<p class="chLst">TEST\u2003InterlinearVerse {kefa}\u2003<a',page)
+        # Other versions keep the traditional abbreviation
+        page=addReferenceNavigation(self.page(mode='byC',book='PE2',version='ULT'))
+        self.assertIn('>TEST\u2003ULT 2\u202fPET 1<',page)
+
+    def test_book_names_starting_with_a_span_are_not_repeated(self):
+        for book,bar in (('PSA','<p class="chLst"><span title="Songs (commonly called ‘Psalms’)">SONGS</span> (PSA) <a href="C2V1.htm">Sg2</a></p><!--chLst-->'),
+                         ('PE2','<p class="chLst">2\u202f<span title="Kefa (commonly called ‘Peter’)">KEF</span> (2\u202fPET) <a href="C2V1.htm">C2</a></p><!--chLst-->')):
+            with self.subTest(book=book):
+                page=addReferenceNavigation(self.page(mode='par',book=book,chapterBar=bar))
+                self.assertIn(bar.replace('<p class="chLst">','<p class="chLst">TEST\u2003ParallelVerse '),page)
 
     def test_multi_chapter_sections_show_only_their_own_chapter_row(self):
         page=addReferenceNavigation(self.page(mode='bySec',chapter='2',verse='1',counts=(4,3)))

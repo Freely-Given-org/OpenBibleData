@@ -34,6 +34,7 @@ CHANGELOG:
     2026-11-05 Identify related passages pages and their book indexes in search metadata.
     2026-11-19 List the UBS parallel passages and OT quotations on related-passage pages.
     2026-11-22 Drop the parentheses around traditional names in OET book-link hover titles.
+    2026-11-27 Show any traditional book abbreviation in the related-passage headings and navigation bars, e.g., '2 Kef (2 Pet)'.
 """
 from pathlib import Path
 import os
@@ -632,7 +633,7 @@ def createSectionCrossReferencePagesForBook( level:int, folder:Path, thisBible, 
         usedParallels.append( (startC,startV) )
 
         documentAnchor = 'Top' if startC=='-1' else f'C{startC}V{re.match(r"\d+",startV)[0]}'
-        documentLink = f'''<a title="Whole document view" href="{'../'*(BBBLevel)}OET/byDoc/{BBB}.htm#{documentAnchor}">{ourTidyBBB}</a>'''
+        documentLink = f'''<a title="Whole document view" href="{'../'*(BBBLevel)}OET/byDoc/{BBB}.htm#{documentAnchor}">{ourTidyBBBwithNotes}</a>'''
         startChapterLink = f'''<a title="Chapter view" href="{'../'*BBBLevel}OET/byC/{BBB}_{'Intro' if startC=='-1' else f'C{startC}'}.htm#Top">{'Intro' if startC=='-1' else startC}</a>'''
         endChapterLink = f'''<a title="Chapter view" href="{'../'*BBBLevel}OET/byC/{BBB}_{'Intro' if endC=='-1' else f'C{endC}'}.htm#Top">{'Intro' if endC=='-1' else endC}</a>'''
         leftLink = f'<a title="Previous section" href="{BBB}_S{n-1}.htm#Top">←</a> ' if n>0 else ''
@@ -641,7 +642,7 @@ def createSectionCrossReferencePagesForBook( level:int, folder:Path, thisBible, 
         parallelLink = ' '+scriptureLink(BBBLevel,navRef,'OET-RV','OET','par','║',state,title='Parallel verse view')
         interlinearLink = ' '+scriptureLink(BBBLevel,navRef,'OET-RV','OET','ilr','═',state,title='Interlinear verse view') if BBB in state.booksToLoad['OET'] else ''
 
-        crossReferencedSectionHtml = f'''<h1 id="Top"><span title="{state.BibleNames[thisBible.abbreviation]}">{thisBible.abbreviation}</span> by cross-referenced section {ourTidyBBB} {'Intro' if startC=='-1' else startC}:{startV}</h1>
+        crossReferencedSectionHtml = f'''<h1 id="Top"><span title="{state.BibleNames[thisBible.abbreviation]}">{thisBible.abbreviation}</span> by cross-referenced section {ourTidyBBBwithNotes} {'Intro' if startC=='-1' else startC}:{startV}</h1>
 <p class="secNav">{sectionIndexLink}{leftLink}{documentLink} {startChapterLink}:{startV}–{endChapterLink}:{endV}{rightLink}{parallelLink}{interlinearLink}{detailsLink}</p>
 {f'{state.JAMES_NAME_NOTE_HTML_PARAGRAPH}{NEWLINE}' if BBB=='JAM' else ''}<p class="rem">The OET Readers’ Version is designed to be read alongside the Literal Version. Expand the matching Literal Version beneath each passage. {state.OET_UNFINISHED_WARNING_HTML_TEXT}</p>
 <h1>{'TEST ' if state.TEST_MODE_FLAG else ''}{sectionName}</h1>'''
@@ -650,7 +651,7 @@ def createSectionCrossReferencePagesForBook( level:int, folder:Path, thisBible, 
         # textHtml = livenIORs( BBB, textHtml, sections )
         textHtml = do_OET_RV_HTMLcustomisations( f'ParallelPassageA={BBB}_{startC}', textHtml )
 
-        sectionHeadingsList = [(ourTidyBbb,startC,f'{ourTidyBbb} {startC}:{startV}{f"–{endV}" if endC==startC else f"—{endC}:{endV}"}')] # We use en-dash and em-dash onscreen
+        sectionHeadingsList = [(ourTidyBbb,startC,f'{ourTidyBbbWithNotes} {startC}:{startV}{f"–{endV}" if endC==startC else f"—{endC}:{endV}"}')] # We use en-dash and em-dash onscreen
         lvChapterCache = {}
         sectionLVList = [relatedLVPassage(BBBLevel,(BBB,startC,startV),verseEntryList,state,lvChapterCache,0)]
         sectionBooks = [BBB]
@@ -666,6 +667,7 @@ def createSectionCrossReferencePagesForBook( level:int, folder:Path, thisBible, 
                 continue
 
             srTidyBbb = getOETTidyBBB( srBBB, titleCase=True, allowFourChars=True )
+            srTidyBbbWithNotes = getOETTidyBBB( srBBB, titleCase=True, allowFourChars=True, addNotes=True )
 
             # TODO: Most of this next block of code should really be in BibleOrgSys
             if srCVpart.count(':')==1 and srCVpart.count(',')==1 and srCVpart.count('-')==2:
@@ -801,7 +803,7 @@ def createSectionCrossReferencePagesForBook( level:int, folder:Path, thisBible, 
                             collectedVerseCrossReferences.append( thisXref ) # Only save the guts of the xref
                         startIndex = xEndIx + 3
                     else: need_to_increase_safety_count2
-            sectionHeadingsList.append( (srTidyBbb,srStartC,f'{srTidyBbb} {srStartC}:{srStartV}{f"–{srEndV}" if srEndC==srStartC else f"—{srEndC}:{srEndV}"}') ) # We use en-dash and em-dash onscreen
+            sectionHeadingsList.append( (srTidyBbb,srStartC,f'{srTidyBbbWithNotes} {srStartC}:{srStartV}{f"–{srEndV}" if srEndC==srStartC else f"—{srEndC}:{srEndV}"}') ) # We use en-dash and em-dash onscreen
 
             textHtml = convertVerseEntryListToHtml( BBBLevel, thisBible.abbreviation, (srBBB,srStartC), 'relatedPassage', contextList, verseEntryList, basicOnly=False, state=state, livenWordLinks=isinstance( thisBible, ESFMBible.ESFMBible ), colouriseWordClasses=False, addNoLinkYetSpans=False )
             # textHtml = livenIORs( BBB, textHtml, sections )
@@ -943,7 +945,7 @@ def createSectionCrossReferencePagesForBook( level:int, folder:Path, thisBible, 
             metadata=studyIndexMetadata('Related passages', BBB), canonicalPath=f'rel/{BBB}/index.htm') \
             .replace( f'''<a title="{state.BibleNames[thisBible.abbreviation]}" href="{'../'*2}{BibleOrgSysGlobals.makeSafeString(thisBible.abbreviation)}/rel/{filename1}#Top">{thisBible.abbreviation}</a>''',
                     f'''<a title="Up to {state.BibleNames[thisBible.abbreviation]}" href="{'../'*2}{BibleOrgSysGlobals.makeSafeString(thisBible.abbreviation)}/">↑{thisBible.abbreviation}</a>''' )
-    crossReferencedSectionIndexHtml = f'<h1 id="Top">Index of parallel sections for {thisBible.abbreviation} {ourTidyBBB}</h1>'
+    crossReferencedSectionIndexHtml = f'<h1 id="Top">Index of parallel sections for {thisBible.abbreviation} {ourTidyBBBwithNotes}</h1>'
     for _nnn,startC,startV,_endC,_endV,sectionName,reasonName,_contextList,_verseEntryList,sFilename in state.sectionsListsForSections[thisBible.abbreviation][BBB]:
         if (startC,startV) not in usedParallels: continue # Only make the index for sections that we made pages for
         reasonString = '' if reasonName=='Section heading' and not state.TEST_MODE_FLAG else f' ({reasonName})' # Suppress '(Section Heading)' appendages in the list
@@ -970,7 +972,7 @@ def createSectionCrossReferencePagesForBook( level:int, folder:Path, thisBible, 
             metadata=studyIndexMetadata('Related passages', BBB), canonicalPath=f'rel/{BBB}/index.htm') \
             .replace( f'''<a title="{state.BibleNames[thisBible.abbreviation]}" href="{'../'*2}{BibleOrgSysGlobals.makeSafeString(thisBible.abbreviation)}/rel/{filename2}#Top">{thisBible.abbreviation}</a>''',
                       f'''<a title="Up to {state.BibleNames[thisBible.abbreviation]}" href="{'../'*2}{BibleOrgSysGlobals.makeSafeString(thisBible.abbreviation)}/">↑{thisBible.abbreviation}</a>''' )
-    crossReferencedSectionIndexHtml = f'<h1 id="Top">Index of parallel sections for {thisBible.abbreviation} {ourTidyBBB}</h1>'
+    crossReferencedSectionIndexHtml = f'<h1 id="Top">Index of parallel sections for {thisBible.abbreviation} {ourTidyBBBwithNotes}</h1>'
     for _nnn,startC,startV,_endC,_endV,sectionName,reasonName,_contextList,_verseEntryList,sFilename in state.sectionsListsForSections[thisBible.abbreviation][BBB]:
         if (startC,startV) not in usedParallels: continue # Only make the index for sections that we made pages for
         reasonString = '' if reasonName=='Section heading' and not state.TEST_MODE_FLAG else f' ({reasonName})' # Suppress '(Section Heading)' appendages in the list

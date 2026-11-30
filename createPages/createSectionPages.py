@@ -76,6 +76,7 @@ CHANGELOG:
     2026-11-05 Distinguish edition and book section indexes, including books without headings.
     2026-11-13 Add a ⇔ link to the 2-column OET view after the next arrow on OET-RV section pages.
     2026-11-23 Add RV and LV single-column links after the next arrow on OET side-by-side section pages.
+    2026-11-27 Show any traditional book abbreviation in the section headings and navigation bars, e.g., '2 KEF (2 PET)'.
 """
 from pathlib import Path
 import os
@@ -703,6 +704,7 @@ def createSectionPages( level:int, folder:Path, thisBible, state:State ) -> list
     for BBB in state.BBBsToProcess[thisBible.abbreviation]:
         NT = bos_books_codes_py.is_new_testament_nr( BBB )
         ourTidyBBB = bookAbbreviation( BBB, thisBible.abbreviation )
+        ourTidyBBBwithNotes = bookAbbreviation( BBB, thisBible.abbreviation, addNotes=True )
         # dPrint( 'Verbose', DEBUGGING_THIS_MODULE, f"{thisBible.abbreviation} {BBB=} {state.BBBsToProcess[thisBible.abbreviation]}/{len(state.BBBsToProcess[thisBible.abbreviation])}")
 
         # if thisBible.abbreviation=='OET-LV' \
@@ -728,7 +730,7 @@ def createSectionPages( level:int, folder:Path, thisBible, state:State ) -> list
         #     # c = '0' # TODO: for now
         #     chapterLinksParagraph = ''
 
-        sectionChapterLinks = [f'<a title="Choose “book”" href="./">{ourTidyBBB}</a>']
+        sectionChapterLinks = [f'<a title="Choose “book”" href="./">{ourTidyBBBwithNotes}</a>']
         if numChapters >= 1:
             if thisBible.discoveryResults[BBB]['haveIntroductoryText']:
                 sectionChapterLinks.append( f'<a title="View document introduction" href="{BBB}_S1.htm#Top">Intro</a>' )
@@ -752,7 +754,7 @@ def createSectionPages( level:int, folder:Path, thisBible, state:State ) -> list
                     f'{name} — section index | {thisBible.abbreviation}', f'{state.BibleNames[thisBible.abbreviation]} has no section headings for {name}.')) \
                     .replace( f'''<a title="{state.BibleNames[thisBible.abbreviation]}" href="{'../'*level}{BibleOrgSysGlobals.makeSafeString(thisBible.abbreviation)}/bySec/{sectionFilename}#Top">{thisBible.abbreviation}</a>''',
                             f'''<a title="Up to {state.BibleNames[thisBible.abbreviation]}" href="{'../'*level}{BibleOrgSysGlobals.makeSafeString(thisBible.abbreviation)}/">↑{thisBible.abbreviation}</a>''' )
-            sectionHtml = f'<h1 id="Top">{thisBible.abbreviation} {ourTidyBBB} has NO section headings</h1>'
+            sectionHtml = f'<h1 id="Top">{thisBible.abbreviation} {ourTidyBBBwithNotes} has NO section headings</h1>'
 
             sectionHtml = f'''{top}<!--no sections page-->
 {selectedBookNavListParagraph}
@@ -785,7 +787,7 @@ def createSectionPages( level:int, folder:Path, thisBible, state:State ) -> list
         # Now, make the actual pages
         if (DEBUGGING_THIS_MODULE) or BibleOrgSysGlobals.verbosityLevel >= 3:
             vPrint( 'Info', DEBUGGING_THIS_MODULE, f"    Creating section pages for {thisBible.abbreviation} {BBB}…" )
-        documentLink = f'<a title="Whole document view" href="../byDoc/{BBB}.htm#Top">{ourTidyBBB}</a>'
+        documentLink = f'<a title="Whole document view" href="../byDoc/{BBB}.htm#Top">{ourTidyBBBwithNotes}</a>'
         sectionIndexLink = f'<a title="Go up to section index" href="{BBB}.htm#Top">⌂</a> '
         detailsLink = f''' <a title="Show details about this work" href="{'../'*(level-1)}details.htm#Top">©</a>'''
         for n,startC,startV,endC,endV,sectionName,reasonMarker,contextList,verseEntryList,sectionFilename in state.sectionsListsForSections[thisBible.abbreviation][BBB]:
@@ -806,7 +808,7 @@ def createSectionPages( level:int, folder:Path, thisBible, state:State ) -> list
             parallelLink = f''' <a title="Parallel verse view" href="{'../'*level}par/{BBB}/C{'1' if startC=='-1' else startC}V{startV}.htm#Top">║</a>'''
             interlinearLink = f''' <a title="Interlinear verse view" href="{'../'*level}ilr/{BBB}/C{'1' if startC=='-1' else startC}V{startV}.htm#Top">═</a>''' if BBB in state.booksToLoad['OET'] else ''
 
-            sectionHtml = f'''<h1 id="Top"><span title="{state.BibleNames[thisBible.abbreviation]}">{thisBible.abbreviation}</span> by section {ourTidyBBB} {'Intro' if startC=='-1' else startC}:{startV}</h1>
+            sectionHtml = f'''<h1 id="Top"><span title="{state.BibleNames[thisBible.abbreviation]}">{thisBible.abbreviation}</span> by section {ourTidyBBBwithNotes} {'Intro' if startC=='-1' else startC}:{startV}</h1>
 <p class="secNav">{sectionIndexLink}{leftLink}{documentLink} {startChapterLink}:{startV}–{endChapterLink}:{endV}{rightLink}{twoColumnLink}{relatedLink}{parallelLink}{interlinearLink}{detailsLink}</p>
 {f'{state.JAMES_NAME_NOTE_HTML_PARAGRAPH}{NEWLINE}' if 'OET' in thisBible.abbreviation and BBB=='JAM' else ''}{f'{state.RV_ONLY_WARNING_HTML_PARAGRAPH}{NEWLINE}' if thisBible.abbreviation=='OET-RV' else f'{state.LV_ONLY_WARNING_HTML_PARAGRAPH}{NEWLINE}' if thisBible.abbreviation=='OET-LV' else ''}{f'{state.BLACK_LETTER_FONT_HTML_PARAGRAPH}{NEWLINE}' if thisBible.abbreviation=='KJB-1611' else ''}<h1>{sectionName}</h1>'''
             textHtml = convertVerseEntryListToHtml( level, thisBible.abbreviation, (BBB,startC), 'section', contextList, verseEntryList, basicOnly=False, state=state, livenWordLinks=isinstance( thisBible, ESFMBible ) or thisBible.abbreviation in ('BSB','MSB'), colouriseWordClasses=False, addNoLinkYetSpans=False )
@@ -860,7 +862,7 @@ def createSectionPages( level:int, folder:Path, thisBible, state:State ) -> list
                 metadata=readingIndexMetadata(thisBible.abbreviation, 'section', state, BBB)) \
                 .replace( f'''<a title="{state.BibleNames[thisBible.abbreviation]}" href="{'../'*2}{BibleOrgSysGlobals.makeSafeString(thisBible.abbreviation)}/bySec/{indexFilename}#Top">{thisBible.abbreviation}</a>''',
                         f'''<a title="Up to {state.BibleNames[thisBible.abbreviation]}" href="{'../'*2}{BibleOrgSysGlobals.makeSafeString(thisBible.abbreviation)}/">↑{thisBible.abbreviation}</a>''' )
-        sectionHtmlBits = [f'<h1>Index of sections for {thisBible.abbreviation} {ourTidyBBB}</h1>']
+        sectionHtmlBits = [f'<h1>Index of sections for {thisBible.abbreviation} {ourTidyBBBwithNotes}</h1>']
         if thisBible.abbreviation=='OET-RV' and BBB in state.sectionsListsForHeaders['OET-RV']:
             for startC,startV,sectionName,reasonMarker,sectionFilename in state.sectionsListsForHeaders['OET-RV'][BBB]:
                 # print( f"HERE8 {BBB} {startC}:{startV} {sectionName=} {reasonMarker=} {sectionFilename=}" )
@@ -881,11 +883,11 @@ def createSectionPages( level:int, folder:Path, thisBible, state:State ) -> list
             sectionHtmlBits += createNonOETSectionIndexParagraphs( state.sectionsListsForSections[thisBible.abbreviation][BBB], state )
         sectionHtml = f'''{top}<!--sections page-->
 {selectedBookNavListParagraph}
-{f'<a title="Go to OET main site" href="https://OpenEnglishTranslation.Bible"><img class="OETWideLogo" src="{'../'*level}oet-logo-wide.png" alt="OET wide logo"></a>\n' if 'OET' in thisBible.abbreviation else ''}<p class="pageNav" id="Top">{leftLink}{ourTidyBBB} <a title="Go to bottom of page" href=#Bottom>↓</a>{rightLink}</p>
+{f'<a title="Go to OET main site" href="https://OpenEnglishTranslation.Bible"><img class="OETWideLogo" src="{'../'*level}oet-logo-wide.png" alt="OET wide logo"></a>\n' if 'OET' in thisBible.abbreviation else ''}<p class="pageNav" id="Top">{leftLink}{ourTidyBBBwithNotes} <a title="Go to bottom of page" href=#Bottom>↓</a>{rightLink}</p>
 {sectionChapterLinksParagraph.replace( 'class="chLst">', 'class="chLst" id="chLst">', 1 )}{f'{NEWLINE}{state.JAMES_NAME_NOTE_HTML_PARAGRAPH}' if 'OET' in thisBible.abbreviation and BBB=='JAM' else ''}{f'{NEWLINE}{state.RV_ONLY_WARNING_HTML_PARAGRAPH}' if thisBible.abbreviation=='OET-RV' else f'{NEWLINE}{state.LV_ONLY_WARNING_HTML_PARAGRAPH}' if thisBible.abbreviation=='OET-LV' else ''}{f'{NEWLINE}{state.BLACK_LETTER_FONT_HTML_PARAGRAPH}' if thisBible.abbreviation=='KJB-1611' else ''}
 {'\n'.join( sectionHtmlBits )}
 {sectionChapterLinksParagraph}
-<p class="pageNav">{leftLink}{ourTidyBBB} <a title="Go to top of page" href=#Top>↑</a>{rightLink}</p>
+<p class="pageNav">{leftLink}{ourTidyBBBwithNotes} <a title="Go to top of page" href=#Top>↑</a>{rightLink}</p>
 {makeBottom( level, thisBible.abbreviation, 'sectionIndex' )}'''
         sectionHtml = addReferenceNavigation(sectionHtml)
         assert checkHtml( f'{thisBible.abbreviation} section index', sectionHtml )

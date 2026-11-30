@@ -13,6 +13,8 @@ CHANGELOG:
     2026-11-19 Rename the Dictionary view to Dictionaries.
     2026-11-12 Whole-document (byDoc) pages keep the chapter bar but no verse bar.
     2026-11-18 Enlarge the bottom selection bar on pages that hold nothing but selection bars.
+    2026-11-27 Label generated chapter/verse rows with the book abbreviation (incl. any traditional one,
+                   e.g., '2 KEF (2 PET)'), not the BOS book code, and recognise a book name that starts with a span.
 """
 from hashlib import sha256
 from pathlib import Path
@@ -21,7 +23,7 @@ from xml.sax.saxutils import escape,unescape
 import bos_books_codes_py
 
 from BibleOrgSys.Reference.BibleVersificationMappings import MappingStatus
-from navigation import mappedReferences,referenceHref
+from navigation import bookAbbreviation,mappedReferences,referenceHref
 from versification import _mapReference,_storedReferences
 
 PAGE_MODES={'book':'byDoc','bookIndex':'byDoc','chapter':'byC','chapterIndex':'byC',
@@ -83,10 +85,13 @@ def _addReferenceNavigation(pageHtml):
         'par':'ParallelVerse','lst':'VerseList','ilr':'InterlinearVerse','rel':'Related OET-RV',
     }.get(mode,attrs['version'])
     book=attrs.get('book','')
+    # What the reader sees, e.g., '2\u202fKEF (2\u202fPET)' (with a hover title) for OET versions
+    bookLabel=bookAbbreviation(book,attrs['version'],addNotes=True) if book else ''
     def chapterContext(match):
         opening,contents,closing=match.groups()
-        hasBook=bool(contents.split('<',1)[0].strip()) or 'title="Choose “book”"' in contents
-        prefix=f'{context} ' if hasBook else f'{context} {book}\u2003'
+        # Any text (perhaps partly inside a span) before the first link is the book name
+        hasBook=bool(re.sub(r'<[^>]*>','',re.split(r'<a\b',contents,maxsplit=1)[0]).strip()) or 'title="Choose “book”"' in contents
+        prefix=f'{context} ' if hasBook else f'{context} {bookLabel}\u2003'
         return f'{opening}{prefix}{contents}{closing}'
     pageHtml=re.sub(r'(<p class="chLst"[^>]*>)(.*?)(</p><!--chLst-->)',chapterContext,pageHtml)
     if mode in ('par','lst','ilr') or attrs.get('chapter')=='-1':return pageHtml
@@ -117,7 +122,7 @@ def _addReferenceNavigation(pageHtml):
         choices=''.join(chapterChoice(chapter,
             f'<a href="#{next(iter(verses.values()))}">C{chapter}</a>')
             for chapter,verses in chapters.items())
-        rows.append(f'<p class="chLst bibleReferenceChoices" aria-label="Chapters">{context} {book}{choices}</p>')
+        rows.append(f'<p class="chLst bibleReferenceChoices" aria-label="Chapters">{context} {bookLabel}{choices}</p>')
     # One static verse row: the bars don't follow in-page jumps. (Fragment-driven
     # body:has(\u2026:target) rules here made long pages like PSA slow to load and scroll.)
     # Whole-document pages get none: one chapter's verses at the top of a book isn't useful.
@@ -132,7 +137,7 @@ def _addReferenceNavigation(pageHtml):
             current=' data-nav-current="true"' if verse==currentVerse else ''
             choices.append(f'<span data-nav-verse="{anchor}"{current}>\u2003<a href="#{anchor}">V{verse}</a></span>')
         rows.append(f'<p class="vsLst bibleReferenceChoices" data-nav-verses="{rowChapter}" aria-label="Verses">'
-                    f'{context} {book} {rowChapter}{"".join(choices)}</p>')
+                    f'{context} {bookLabel} {rowChapter}{"".join(choices)}</p>')
     if not rows:return pageHtml
     if chapterRow:
         point=pageHtml.index('</p><!--chLst-->',pageHtml.index(chapterRow[0]))+len('</p><!--chLst-->')

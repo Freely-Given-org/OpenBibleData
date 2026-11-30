@@ -49,6 +49,7 @@ CHANGELOG:
     2026-11-05 Identify chapters, introductions and chapter indexes in search results.
     2026-11-13 Add a ⇔ link to the 2-column OET view after the next arrow on OET-RV and OET-LV chapter pages.
     2026-11-23 Add RV and LV single-column links after the next arrow on OET side-by-side chapter pages.
+    2026-11-27 Show any traditional book abbreviation in the chapter headings and navigation bars, e.g., '2 KEF (2 PET)'.
 """
 from pathlib import Path
 from parallel import runParallelPages
@@ -427,6 +428,7 @@ def createChapterPages( level:int, folder:Path, thisBible, state:State ) -> list
             vPrint( 'Info', DEBUGGING_THIS_MODULE, f"    Creating chapter pages for {thisBible.abbreviation} {BBB}…" )
         NT = bos_books_codes_py.is_new_testament_nr( BBB )
         ourTidyBBB = bookAbbreviation( BBB, thisBible.abbreviation )
+        ourTidyBBBwithNotes = bookAbbreviation( BBB, thisBible.abbreviation, addNotes=True )
         # print( f"{BBB=} {state.BBBsToProcess[thisBible.abbreviation]}"); print( len(state.BBBsToProcess[thisBible.abbreviation]) )
         # if not allBooksFlag: thisBible.loadBookIfNecessary( BBB )
 
@@ -446,7 +448,7 @@ def createChapterPages( level:int, folder:Path, thisBible, state:State ) -> list
             logging.critical( f"Can't get number of chapters for {thisBible.abbreviation} {BBB}")
             continue
 
-        initialChapterLinks = [f'<a title="Choose “book”" href="./">{ourTidyBBB}</a>']
+        initialChapterLinks = [f'<a title="Choose “book”" href="./">{ourTidyBBBwithNotes}</a>']
         if numChapters >= 1:
             if thisBible.discoveryResults[BBB]['haveIntroductoryText']:
                 initialChapterLinks.append( f'<a title="View document introduction" href="{BBB}_Intro.htm#Top">Intro</a>' )
@@ -492,15 +494,15 @@ def createChapterPages( level:int, folder:Path, thisBible, state:State ) -> list
                     leftLink = f'<a title="Previous chapter" href="{BBB}_C{c-1}.htm#Top">◄</a> '
                     rightLink = f' <a title="Next chapter" href="{BBB}_C{c+1}.htm#Top">►</a>' if c<numChapters else ''
                 twoColumnLink = f''' <a title="2-column view" href="{'../'*level}OET/byC/{f'{BBB}_Intro' if c==-1 else f'{BBB}_C{C}'}.htm#Top">⇔</a>''' if thisBible.abbreviation in ('OET-RV','OET-LV') else ''
-                documentLink = f'<a title="Whole document view" href="../byDoc/{BBB}.htm#Top">{ourTidyBBB}</a>'
+                documentLink = f'<a title="Whole document view" href="../byDoc/{BBB}.htm#Top">{ourTidyBBBwithNotes}</a>'
                 parallelLink = f''' <a title="Parallel verse view" href="{'../'*level}par/{BBB}/C{'1' if c==-1 else c}V1.htm#Top">║</a>'''
                 interlinearLink = f''' <a title="Interlinear verse view" href="{'../'*level}ilr/{BBB}/C{'1' if c==-1 else c}V1.htm#Top">═</a>''' if BBB in state.booksToLoad['OET'] else ''
                 detailsLink = f''' <a title="Show details about this work" href="{'../'*(level-1)}details.htm#Top">©</a>'''
                 cNav = f'<p class="cNav">{oetLink}{leftLink}{documentLink} {"Intro" if c==-1 else c}{rightLink}{twoColumnLink}{parallelLink}{interlinearLink}{detailsLink}</p><!--cNav-->'
                 cNav = mapHtmlLinks(cNav, thisBible.abbreviation, level, state, segmentType='chapter', reference=(BBB,C))
-                chapterHtml = f'''<h1 id="Top">{thisBible.abbreviation} {ourTidyBBB} Introduction</h1>
+                chapterHtml = f'''<h1 id="Top">{thisBible.abbreviation} {ourTidyBBBwithNotes} Introduction</h1>
 {cNav}{f'{NEWLINE}{state.JAMES_NAME_NOTE_HTML_PARAGRAPH}' if 'OET' in thisBible.abbreviation and BBB=='JAM' else ''}{f'{NEWLINE}{state.RV_ONLY_WARNING_HTML_PARAGRAPH}' if thisBible.abbreviation=='OET-RV' else f'{NEWLINE}{state.LV_ONLY_WARNING_HTML_PARAGRAPH}' if thisBible.abbreviation=='OET-LV' else ''}{f'{state.BLACK_LETTER_FONT_HTML_PARAGRAPH}{NEWLINE}' if thisBible.abbreviation=='KJB-1611' else ''}''' \
-    if c==-1 else f'''<h1 id="Top">{thisBible.abbreviation} {ourTidyBBB} Chapter {C}</h1>
+    if c==-1 else f'''<h1 id="Top">{thisBible.abbreviation} {ourTidyBBBwithNotes} Chapter {C}</h1>
 {cNav}{f'{NEWLINE}{state.JAMES_NAME_NOTE_HTML_PARAGRAPH}' if 'OET' in thisBible.abbreviation and BBB=='JAM' else ''}{f'{NEWLINE}{state.RV_ONLY_WARNING_HTML_PARAGRAPH}' if thisBible.abbreviation=='OET-RV' else f'{NEWLINE}{state.LV_ONLY_WARNING_HTML_PARAGRAPH}' if thisBible.abbreviation=='OET-LV' else ''}{f'{state.BLACK_LETTER_FONT_HTML_PARAGRAPH}{NEWLINE}' if thisBible.abbreviation=='KJB-1611' else ''}'''
                 if thisBible.abbreviation == 'OET-LV':
                     chapterHtml = f'''{chapterHtml}<div class="buttons">

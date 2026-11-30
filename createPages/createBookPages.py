@@ -40,6 +40,7 @@ CHANGELOG:
     2026-11-13 Add a ⇔ link to the 2-column OET view after the next arrow on OET-RV and OET-LV document pages.
     2026-11-23 Add RV and LV single-column links after the next arrow on OET side-by-side document pages.
     2026-11-23 Repeat the book navigation bar (without the Top anchor) at the bottom of whole-document pages.
+    2026-11-27 Show any traditional book abbreviation in the whole-document heading, e.g., '2 KEF (2 PET)'.
 """
 from pathlib import Path
 from parallel import runParallelPages
@@ -339,6 +340,7 @@ def createBookPages( level:int, folder:Path, thisBible, state:State ) -> list[st
     processedBBBs, processedFilenames = [], []
     for BBB in state.BBBsToProcess[thisBible.abbreviation]:
         ourTidyBBB = bookAbbreviation( BBB, thisBible.abbreviation )
+        ourTidyBBBwithNotes = bookAbbreviation( BBB, thisBible.abbreviation, addNotes=True )
         NT = bos_books_codes_py.is_new_testament_nr( BBB )
         # print( f"{BBB=} {state.BBBsToProcess[thisBible.abbreviation]}"); print( len(BBBsToProcess) )
         # if not allBooksFlag: thisBible.loadBookIfNecessary( BBB )
@@ -368,7 +370,7 @@ def createBookPages( level:int, folder:Path, thisBible, state:State ) -> list[st
         if thisBible.abbreviation in ('OET-RV','OET-LV'):
             bkNextNav = f'''{bkNextNav} <a title="2-column view" href="{'../'*level}OET/byDoc/{BBB}.htm#Top">⇔</a>'''
 
-        bkNavBar = f'<p class="bkNav">{bkPrevNav}<span class="bkHead" id="Top">{thisBible.abbreviation} {ourTidyBBB}</span>{bkNextNav}</p>'
+        bkNavBar = f'<p class="bkNav">{bkPrevNav}<span class="bkHead" id="Top">{thisBible.abbreviation} {ourTidyBBBwithNotes}</span>{bkNextNav}</p>'
         bkHtml = f'''{bkNavBar}{f'{NEWLINE}{state.JAMES_NAME_NOTE_HTML_PARAGRAPH}' if 'OET' in thisBible.abbreviation and BBB=='JAM' else ''}{f'{NEWLINE}{state.OET_UNFINISHED_BOOK_WARNING_HTML_PARAGRAPH}' if thisBible.abbreviation=='OET' else f'{NEWLINE}{state.RV_ONLY_BOOK_WARNING_HTML_PARAGRAPH}' if thisBible.abbreviation=='OET-RV' else f'{NEWLINE}{state.LV_ONLY_BOOK_WARNING_HTML_PARAGRAPH}' if thisBible.abbreviation=='OET-LV' else '' if bos_books_codes_py.is_single_chapter_book(BBB) else state.WHOLE_BOOK_WARNING_HTML_PARAGRAPH}{f'{state.BLACK_LETTER_FONT_HTML_PARAGRAPH}{NEWLINE}' if thisBible.abbreviation=='KJB-1611' else ''}'''
         verseEntryList, contextList = thisBible.getContextVerseData( (BBB,) )
         textHtml = convertVerseEntryListToHtml( level, thisBible.abbreviation, (BBB,), 'book', contextList, verseEntryList, basicOnly=False, state=state, livenWordLinks=isinstance( thisBible, ESFMBible.ESFMBible ) or thisBible.abbreviation in ('BSB','MSB'), colouriseWordClasses=False, addNoLinkYetSpans=False )
