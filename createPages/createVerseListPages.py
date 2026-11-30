@@ -55,6 +55,7 @@ CHANGELOG:
     2026-11-20 Show Ya’akov/(James) in chapter lists now that the OET abbreviation is Yak.
     2026-11-22 Drop the parentheses around traditional names in OET book-link hover titles.
     2026-11-27 Show any traditional book abbreviation in the headings and navigation bars, e.g., '2 KEF (2 PET)'.
+    2026-11-30 Compare MSB with BSB ignoring Greek/Hebrew word links (so differing links don't cause false highlights)
 """
 from pathlib import Path
 import os
@@ -76,7 +77,7 @@ from Bibles import getVerseMetaInfoHtml
 from jsonResources import getFormattedSILOpenTranslationNotes
 from html import do_OET_RV_HTMLcustomisations, do_OET_LV_HTMLcustomisations, do_GHT_HTMLcustomisations, do_LSV_HTMLcustomisations, do_T4T_HTMLcustomisations, \
                     handleAndExtractFootnotes, convert_adds_to_italics, removeDuplicateFNids, \
-                    makeTop, makeBottom, makeBookNavListParagraph, checkHtml
+                    makeTop, makeBottom, makeBookNavListParagraph, checkHtml, compareMSBWithBSB
 from createParallelVersePages import getPlainText
 from bibleNavigation import addReferenceNavigation, preferredReadingHref
 from createSectionPages import findSectionNumber
@@ -91,7 +92,7 @@ from createOETReferencePages import OSHB_ADJECTIVE_DICT, OSHB_PARTICLE_DICT, OSH
 from openbibledata_rust import convertVerseEntryListToHtml, getOETTidyBBB, getOETBookName, removeVersePunctuationForComparison, removeGreekPunctuation, removeGreekAccents
 
 
-LAST_MODIFIED_DATE = '2026-11-22'
+LAST_MODIFIED_DATE = '2026-11-30'
 SHORT_PROGRAM_NAME = "createVerseListPages"
 PROGRAM_NAME = "OpenBibleData createVerseListPages functions"
 PROGRAM_VERSION = '0.2.4'
@@ -453,34 +454,8 @@ def createVerseListPagesForBook( level:int, folder:Path, BBB:str, BBBLinks:list[
                                 elif versionAbbreviation == 'BSB': # assuming BSB comes BEFORE MSB
                                     textHtmlBSB = textHtml # Save it for later comparison
                                 elif versionAbbreviation == 'MSB' and textHtml: # assuming BSB comes BEFORE MSB
-                                    if textHtml.replace( 'MSB', '' ) == textHtmlBSB.replace( 'BSB', '' ):
-                                        # print( f"Skipping parallel for MSB {parRef} because same as BSB" )
-                                        textHtml = "(Same as <small>BSB</small> above)" # Do we also need to adjust footnotesHtml ???
-                                    # if parRef == 'NUM_25:8': print( f"{parRef}\n{adjustedTextHtmlBSB=}\n           {textHtml=}" ); assert False, "We want to stop here"
-                                    else: # MSB is different -- try to highlight the first difference (that's not inside a footnote caller)
-                                        anchorIx = textHtml.find( '<a title=' )
-                                        fnCallerIx = textHtml.find( '<span class="fnCaller">' )
-                                        insideSpan = 0
-                                        for zz1, (msbChar,bsbChar) in enumerate( zip( textHtml, textHtmlBSB ) ):
-                                            if fnCallerIx!=-1 and zz1 >= fnCallerIx:
-                                                break # Too hard -- don't bother marking anything more here in this verse
-                                            if anchorIx!=-1 and zz1 >= anchorIx: # TODO: Because we now add word links, this will likely effectively make the MSB/BSB comparison useless???
-                                                break # Too hard -- don't bother marking anything more here in this verse
-                                            if msbChar == '<': # Could be inside </span> or something like a footnote caller
-                                                insideSpan += 1
-                                                # break # Too hard -- don't bother marking anything here in this verse
-                                            elif msbChar == '>': # Could be inside </span> or something like a footnote caller
-                                                insideSpan -= 1
-                                            if msbChar != bsbChar:
-                                                # print( f"{parRef} {zz1=} {msbChar=} {bsbChar=}\n   {textHtml=}\n{textHtmlBSB=}")
-                                                if not insideSpan:
-                                                    for zz2 in range( zz1+1, len(textHtml) ):
-                                                        nextChar = textHtml[zz2]
-                                                        # print( f"{zz2=} {nextChar=}" )
-                                                        if nextChar in ' <':
-                                                            break
-                                                    textHtml = f'''{textHtml[:zz1]}<span title="Word (or format) different in MSB" class="hilite">{textHtml[zz1:zz2]}</span>{textHtml[zz2:]}'''
-                                                    break
+                                    # Compare ignoring word links (which can be on different words in BSB and MSB)
+                                    textHtml = compareMSBWithBSB( parRef, textHtml, textHtmlBSB ) # Do we also need to adjust footnotesHtml if it's the same ???
                                 elif versionAbbreviation == 'WEBBE': # assuming WEB/WEBBE comes BEFORE WMB/WMBBB
                                     textHtmlWEB = textHtml # Save it
                                 elif versionAbbreviation == 'WMBB': # assuming WEB/WEBBE comes BEFORE WMB/WMBB

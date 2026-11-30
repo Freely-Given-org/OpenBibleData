@@ -44,6 +44,9 @@ convert_adds_to_italics( htmlSegment:str, where:str|None=None ) -> str
     (Implemented in Rust -- see createPages/Rust/src/html_customisations.rs.)
 handleAndExtractFootnotes( versionAbbreviation:str, verseHtml:str ) -> tuple[str,str,str]
     (Implemented in Rust -- see createPages/Rust/src/html_customisations.rs.)
+stripWordLinks( html:str ) -> str
+compareMSBWithBSB( where:str, MSBHtml:str, BSBHtml:str ) -> str
+    Returns '(Same as BSB above)' or the MSB html with its first different word highlighted.
 briefDemo() -> None
 fullDemo() -> None
 main calls fullDemo()
@@ -130,6 +133,7 @@ CHANGELOG:
     2026-11-09 Link the footer's full OET name directly to the preferred project domain.
     2026-11-11 Document the updated-measure marker in OET-RV customisations.
     2026-11-20 Don't underline the preceding space when a hideable book (e.g., INT/FRT) is selected.
+    2026-11-30 Add compareMSBWithBSB() which ignores Greek/Hebrew word links when comparing.
 """
 import logging
 import re
@@ -159,10 +163,10 @@ from openbibledata_rust import (
 )
 
 
-LAST_MODIFIED_DATE = '2026-11-20' # by RJH
+LAST_MODIFIED_DATE = '2026-11-30' # by RJH
 SHORT_PROGRAM_NAME = "html"
 PROGRAM_NAME = "OpenBibleData HTML functions"
-PROGRAM_VERSION = '1.0.15'
+PROGRAM_VERSION = '1.0.16'
 PROGRAM_NAME_VERSION = f'{SHORT_PROGRAM_NAME} v{PROGRAM_VERSION}'
 
 DEBUGGING_THIS_MODULE = False
@@ -769,6 +773,98 @@ def handleAndExtractFootnotes( versionAbbreviation:str, verseHtml:str ) -> tuple
     """
     return _rustDo_handleAndExtractFootnotes( versionAbbreviation, verseHtml )
 # end of createParallelVersePages.handleAndExtractFootnotes
+
+
+WORD_LINK_START_REGEX = re.compile( r'<a title="[^"]*" href="[^"]*ref/(?:GrkWrd|HebWrd)/[^"]*"(?: class="[^"]*")?>' )
+MSB_DIFFERENCE_HILITE_START = '<span title="Word (or format) different in MSB" class="hilite">'
+SAME_AS_BSB_HTML = '(Same as <small>BSB</small> above)'
+
+def _stripWordLinks( where:str, html:str ) -> tuple[str,list[int],list[tuple[int,int,int,int]]]:
+    """
+    Remove the Greek/Hebrew word-link anchors (but not their contents) from the html.
+
+    Returns the stripped html,
+        a list mapping each stripped index to its index in the original html,
+        and a list of (openStart, contentStart, contentEnd, closeEnd) for each word link.
+    """
+    links:list[tuple[int,int,int,int]] = []
+    lastCloseEnd = 0
+    for match in WORD_LINK_START_REGEX.finditer( html ):
+        assert match.start() >= lastCloseEnd, f"Nested word link at {where} {match.start()} in {html=}"
+        closeIx = html.find( '</a>', match.end() )
+        assert closeIx != -1, f"Unclosed word link at {where} {match.start()} in {html=}"
+        lastCloseEnd = closeIx + 4
+        links.append( (match.start(), match.end(), closeIx, lastCloseEnd) )
+
+    indexMap:list[int] = []
+    pos = 0
+    for openStart, contentStart, contentEnd, closeEnd in links:
+        indexMap.extend( range( pos, openStart ) )
+        indexMap.extend( range( contentStart, contentEnd ) )
+        pos = closeEnd
+    indexMap.extend( range( pos, len(html) ) )
+    return ''.join( html[ix] for ix in indexMap ), indexMap, links
+# end of html._stripWordLinks
+
+def stripWordLinks( html:str ) -> str:
+    """
+    Remove the Greek/Hebrew word-link anchors (but not their contents) from the html.
+    """
+    return _stripWordLinks( 'stripWordLinks', html )[0]
+# end of html.stripWordLinks
+
+
+def compareMSBWithBSB( where:str, MSBHtml:str, BSBHtml:str ) -> str:
+    """
+    Compare the MSB verse html with the BSB verse html, ignoring the Greek/Hebrew word links
+        (because the two versions get links on different words,
+            e.g., the MT and SR word orders differ, so some MSB words can't be matched to the word table).
+
+    If the verse texts are the same, returns SAME_AS_BSB_HTML.
+    Otherwise returns the MSB html, with the first different word (before any footnote caller) highlighted.
+        If that word is (partly) inside word links, the highlight span encloses those entire links.
+    """
+    strippedMSB, indexMap, links = _stripWordLinks( f'{where} MSB', MSBHtml )
+    strippedBSB = _stripWordLinks( f'{where} BSB', BSBHtml )[0]
+    if strippedMSB.replace( 'MSB', '' ) == strippedBSB.replace( 'BSB', '' ):
+        return SAME_AS_BSB_HTML
+
+    # MSB is different -- try to find the first difference (that's not inside a tag or footnote caller)
+    fnCallerIx = strippedMSB.find( '<span class="fnCaller">' )
+    stopIx = fnCallerIx if fnCallerIx != -1 else len(strippedMSB)
+    insideTag = 0
+    for diffIx in range( stopIx ):
+        msbChar = strippedMSB[diffIx]
+        if msbChar == '<': insideTag += 1
+        elif msbChar == '>': insideTag -= 1
+        if not insideTag and msbChar != '>' \
+        and (diffIx >= len(strippedBSB) or msbChar != strippedBSB[diffIx]):
+            break
+    else: return MSBHtml # No difference found that we can highlight
+
+    # Find the whole word containing the difference
+    start = diffIx
+    if strippedMSB[diffIx] == ' ' \
+    and not (diffIx < len(strippedBSB) and strippedBSB[diffIx].isalnum()):
+        # BSB's word ended here too, so it's the following MSB word that's extra/different
+        while start < stopIx and strippedMSB[start] == ' ': start += 1
+    else: # back up to the start of this word (e.g., if BSB's word continues, like 'road' vs 'roads')
+        while start > 0 and strippedMSB[start-1] not in ' >': start -= 1
+    end = max( diffIx, start )
+    while end < stopIx and strippedMSB[end] not in ' <': end += 1
+    if end == start: # the difference is a space but there's no word before it
+        while start < stopIx and strippedMSB[start] == ' ': start += 1
+        end = start
+        while end < stopIx and strippedMSB[end] not in ' <': end += 1
+        if end == start: return MSBHtml # Nothing we can highlight
+
+    # Map back to the original html, and expand to enclose any partially included word links
+    originalStart, originalEnd = indexMap[start], indexMap[end-1] + 1
+    for openStart, contentStart, contentEnd, closeEnd in links:
+        if contentStart <= originalStart < contentEnd: originalStart = openStart
+        if contentStart < originalEnd <= contentEnd: originalEnd = closeEnd
+    return f'{MSBHtml[:originalStart]}{MSB_DIFFERENCE_HILITE_START}{MSBHtml[originalStart:originalEnd]}</span>{MSBHtml[originalEnd:]}'
+# end of html.compareMSBWithBSB
 
 
 
