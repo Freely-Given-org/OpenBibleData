@@ -92,6 +92,7 @@ CHANGELOG:
     2026-11-22 Drop the parentheses around traditional names in OET book-link hover titles.
     2026-11-25 Copy the OET wide logo and logo mark (linked from generated pages) from createPages/logos/.
     2026-12-08 Add the reading Plans pages (pln/).
+    2026-12-08 Only recommend the bySection mode on version index pages for versions with section headings.
 """
 from pathlib import Path
 import os
@@ -681,7 +682,7 @@ def _createVersionPages( level:int, folder:Path, thisBible, state:State ) -> boo
 
     versionName = state.BibleNames[thisBible.abbreviation]
     indexHtml = f'''{f'<a title="Go to OET main site" href="https://OpenEnglishTranslation.Bible"><img class="OETWideLogo" src="{'../'*level}oet-logo-wide.png" alt="OET wide logo"></a>\n' if 'OET' in thisBible.abbreviation else ''}<h1 id="Top">{versionName}</h1>
-{state.BY_DOCUMENT_HTML_PARAGRAPH}
+{state.BY_DOCUMENT_HTML_PARAGRAPH if thisBible.discoveryResults['ALL']['haveSectionHeadings'] else state.BY_DOCUMENT_NO_SECTIONS_HTML_PARAGRAPH}
 {makeViewNavListParagraph( level, thisBible.abbreviation, 'workIndex', state )}
 '''
 # <p class="viewLst">{thisBible.abbreviation} <a href="byDoc">By Document</a> <a href="bySec">By Section</a> <a href="byC">By Chapter</a> <a href="details.htm#Top">Details</a></p>

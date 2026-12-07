@@ -62,6 +62,7 @@ CHANGELOG:
     2026-11-20 Describe the their-name-first adaptation of the UTN and SOTN notes.
     2026-11-20 Use the OET-RV spelling Ya’akov in the James name note.
     2026-12-08 Add Plans (reading plans) decoration.
+    2026-12-08 Add BY_DOCUMENT_NO_SECTIONS_HTML_PARAGRAPH for versions without section headings.
 """
 from pathlib import Path
 from privateConfig import configurePrivateBuild
@@ -207,6 +208,8 @@ class State:
 
     BY_DOCUMENT_HTML_TEXT = 'Remember that ancient letters were meant to be read in their entirety, just like modern letters. We provide a byChapter mode for convenience only, but mostly <b>recommend the byDocument and bySection modes</b> for personal reading.'
     BY_DOCUMENT_HTML_PARAGRAPH = f'<p class="rem">{BY_DOCUMENT_HTML_TEXT}</p>'
+    BY_DOCUMENT_NO_SECTIONS_HTML_PARAGRAPH = f'<p class="rem">{BY_DOCUMENT_HTML_TEXT.replace(" and bySection modes"," mode")}</p>' # For versions without section headings
+    assert BY_DOCUMENT_NO_SECTIONS_HTML_PARAGRAPH != BY_DOCUMENT_HTML_PARAGRAPH
 
     PICKLE_FILENAME_END = '.OBD_Bible.pickle'
 
