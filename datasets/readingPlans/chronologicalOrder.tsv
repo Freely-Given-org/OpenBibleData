@@ -1,0 +1,357 @@
+# The reading order for chronologicalPlan.tsv and chronologicalExplorerPlan.tsv
+#   (hand-edited: rerun createReadingPlans.py after changing this file).
+#
+# Plans: all = both chronological plans, standard = the 66-book plan only, explorer = the explorer plan only
+# Action: read = read these passages in this order
+#         drop = deliberately not read (a duplicate of text read elsewhere -- the comment should say where)
+#         newday = force a new day to start here
+# Reference: BOS book code with optional chapter(s) and verse(s), e.g., GEN, PSA_51, NUM_1-14, GEN_1:1-2:3, MRK_2:23-3:6
+#         Separate multiple references with semicolons (they're read in the order given).
+# Every verse of every book in the plan must be either read exactly once or dropped exactly once.
+# The explorer plans also omit the DC passages listed in explorerDCOmissions.tsv.
+#
+# Rough dating only -- this is to help readers follow the big story, not a scholarly chronology.
+Plans	Action	Reference	Comment
+all	read	GEN_1:1-2:3; JHN_1:1-18	Day 1: the creation, and the true light that was there in the beginning
+all	newday
+all	read	GEN_2:4-11:32	The early world to Terah
+all	read	JOB	Job is often placed in the time of the patriarchs
+all	read	PSA_104	Creation psalm after Yahweh's creation speeches in Job
+all	read	GEN_12-50	The patriarchs
+all	read	EXO; LEV; NUM_1-14	The exodus, the law, and the refusal to enter the land
+all	read	PSA_90; PSA_91	Moses' prayer (traditionally Ps 91 also) as the wilderness generation is condemned
+all	read	NUM_15-36; DEU; JOS; JDG; RUT
+all	drop	CH1_1	Genealogies already read in Genesis (Gen 5; 10; 11; 25; 36)
+all	read	CH1_2-8	The tribal genealogies (following Ruth's genealogy of David)
+all	read	SA1_1:1-17:58	Samuel, Saul, and David and Goliath
+explorer	read	PS2	Psalm 151: David's psalm after defeating Goliath
+all	read	SA1_18:1-19:24
+all	read	PSA_59	When Saul sent men to watch David's house (1 Sam 19:11)
+all	read	SA1_20:1-21:15
+all	read	PSA_56; PSA_34	When David was at Gat (1 Sam 21:10-15)
+all	read	SA1_22:1-5
+all	read	PSA_142	In the cave
+all	read	SA1_22:6-23
+all	read	PSA_52	Doeg the Edomite
+all	read	SA1_23:1-29
+all	read	PSA_54	When the Zifim betrayed David
+all	read	SA1_24
+all	read	PSA_57; PSA_63	When David fled from Saul in the cave / in the wilderness of Judah
+all	read	SA1_25-26
+all	read	PSA_11; PSA_13; PSA_17; PSA_22; PSA_31; PSA_35; PSA_140; PSA_141; PSA_143	David's laments while being hunted
+all	read	SA1_27-31
+all	drop	CH1_10	Saul's death: parallels 1 Sam 31
+all	read	SA2_1:1-5:5
+all	drop	CH1_11:1-9	David becomes king: parallels 2 Sam 5:1-10
+all	drop	CH1_11:10-47	David's warriors: parallels 2 Sam 23:8-39
+all	read	CH1_12	The warriors who joined David (not in Samuel)
+all	read	SA2_5:6-16	David captures Yerushalem
+all	read	PSA_1; PSA_8; PSA_9; PSA_10; PSA_15; PSA_16; PSA_19; PSA_23; PSA_26; PSA_27; PSA_28; PSA_29; PSA_33; PSA_101	Psalms of David's reign
+all	drop	CH1_13; CH1_14	Moving the box, David's family, and Pelishti defeats: parallels 2 Sam 5:11–6:11
+all	read	SA2_5:17-6:23
+all	read	CH1_15:1-24	The Levites prepare to carry the box (not in Samuel)
+all	drop	CH1_15:25-16:3	The box arrives in Yerushalem: parallels 2 Sam 6:12-19
+all	read	CH1_16:4-43	Worship arranged around the box (the song quotes Pss 105, 96, 106 which are read later)
+all	read	PSA_24; PSA_68; PSA_122; PSA_133	Psalms for Yahweh's presence in Yerushalem
+all	read	PSA_50; PSA_73; PSA_75; PSA_77; PSA_78; PSA_81; PSA_82	Psalms of Asaf (appointed in 1 Chr 16)
+all	read	SA2_7
+all	read	PSA_2; PSA_110	Yahweh's chosen king
+all	read	SA2_8
+all	read	PSA_60; PSA_20; PSA_21; PSA_144	Psalms of victory (Ps 60 refers to 2 Sam 8:13)
+all	drop	CH1_17:1-21:27	Natan's message, David's victories, his census: parallels 2 Sam 7–8; 10; 12:26-31; 21:18-22; 24
+all	read	SA2_9:1-12:15
+all	read	PSA_51; PSA_32; PSA_6; PSA_38	David's repentance after Batsheva
+all	read	SA2_12:16-15:37
+all	read	PSA_3; PSA_4; PSA_55; PSA_61; PSA_62; PSA_64	When David fled from Avshalom
+all	read	SA2_16:1-14
+all	read	PSA_7	Concerning Kush the Benyaminite
+all	read	SA2_16:15-17:29
+all	read	PSA_5; PSA_12; PSA_14; PSA_58; PSA_69; PSA_86; PSA_109	More psalms of distress
+all	drop	PSA_53	Almost identical to Ps 14
+all	read	SA2_18:1-24:25
+all	drop	PSA_18	Almost identical to David's song in 2 Sam 22
+all	read	CH1_21:28-22:1	The site of the future temple (not in Samuel)
+all	read	PSA_30	For the dedication of the house
+all	read	CH1_22:2-29:25	David prepares for the temple and makes Shelomoh king (not in Samuel/Kings)
+all	read	PSA_25; PSA_36; PSA_37; PSA_39; PSA_40; PSA_41; PSA_65; PSA_71; PSA_103; PSA_124; PSA_131; PSA_138; PSA_139; PSA_145	More psalms of David (Ps 71 in old age)
+all	drop	PSA_70	Almost identical to Ps 40:13-17
+all	drop	PSA_108	Combines Ps 57:7-11 and Ps 60:5-12
+all	drop	CH1_29:26-30	Summary of David's reign: parallels 1 Kgs 2:10-12
+all	drop	CH1_9	Returning exiles: parallels Neh 11:3-24 (and 1 Chr 8:29-38)
+all	read	KI1_1:1-4:34	Shelomoh becomes king
+all	read	PSA_45; PSA_49; PSA_72	A royal wedding, wisdom, and a psalm for Shelomoh
+all	read	PRO_1-24; SNG	Shelomoh's wisdom
+all	drop	CH2_1:1-6:42	Shelomoh's wisdom and temple building: parallels 1 Kgs 3–8
+all	read	KI1_5:1-8:61
+all	read	CH2_7:1-3	Fire from heaven at the temple dedication (not in Kings)
+all	read	KI1_8:62-9:9
+all	read	PSA_84; PSA_92; PSA_127; PSA_132	Temple psalms (Shelomoh quotes Ps 132 in 2 Chr 6:41-42)
+all	read	KI1_9:10-10:29
+all	drop	CH2_7:4-11:4	Temple dedication, Shelomoh's reign, the kingdom splits: parallels 1 Kgs 8:62–12:24
+all	read	ECC	Shelomoh's reflections
+all	read	KI1_11:1-14:20	Shelomoh's decline and the kingdom splits
+all	read	CH2_11:5-12:16	Rehav'am (fuller than Kings)
+all	drop	KI1_14:21-15:24	Rehav'am, Aviyam, Asa: covered by 2 Chr 11–16
+all	read	CH2_13:1-16:14	Aviyah and Asa (fuller than Kings)
+all	read	KI1_15:25-16:34
+all	read	CH2_17	Yehoshafat (not in Kings)
+all	read	KI1_17:1-22:40	Eliyah and Ahav
+all	drop	CH2_18	Mikayah and Ahav: parallels 1 Kgs 22:1-35
+all	read	CH2_19:1-20:30	Yehoshafat (not in Kings)
+all	read	PSA_83	Against a coalition of Moav, Amon and Edom (2 Chr 20)
+all	read	CH2_20:31-21:1
+all	drop	KI1_22:41-50	Yehoshafat's reign: parallels 2 Chr 20:31–21:1
+all	read	KI1_22:51-53; KI2_1:1-8:15	Ahazyah and Elisha
+all	drop	KI2_8:16-24	Yehoram: covered by 2 Chr 21
+all	read	CH2_21:2-20	Yehoram (fuller than Kings)
+all	read	KI2_8:25-11:21	Yehu and Atalyah
+all	drop	CH2_22:1-23:21	Ahazyah and Atalyah: parallels 2 Kgs 8:25–11:21
+all	read	CH2_24	Yoash (fuller than Kings)
+all	drop	KI2_12	Yoash: covered by 2 Chr 24
+all	read	JOL	Yoel (an early date for him is assumed)
+all	read	KI2_13
+all	drop	KI2_14:1-22	Amatsyah: covered by 2 Chr 25
+all	read	CH2_25	Amatsyah (fuller than Kings)
+all	read	KI2_14:23-29	Yarov'am II
+all	read	JNA; AMO; HOS	Prophets to the northern kingdom
+all	drop	KI2_15:1-7	Uziyah: covered by 2 Chr 26
+all	read	CH2_26	Uziyah (fuller than Kings)
+all	read	KI2_15:8-31
+all	drop	KI2_15:32-38	Yotam: covered by 2 Chr 27
+all	read	CH2_27; KI2_16	Yotam and Ahaz
+all	drop	CH2_28:1-4	Ahaz: parallels 2 Kgs 16:1-4
+all	read	CH2_28:5-27	Ahaz (more than Kings)
+all	read	ISA_1-35; MIC	Yeshayah and Mikah
+all	read	KI2_17	The fall of Shomron
+all	read	PSA_80	A prayer for the northern tribes
+explorer	read	TOB	Tobit: set among the northern exiles in Nineveh
+all	read	KI2_18:1-12; CH2_29:1-30:27	Hizkiyah's reforms and Passover
+all	read	PSA_111; PSA_112; PSA_113; PSA_114	Passover and praise psalms
+all	read	CH2_31; PRO_25-31	Hizkiyah's reforms, and the proverbs copied by his men
+all	read	KI2_18:13-19:37	Sanheriv's invasion
+all	drop	CH2_32:1-23; ISA_36:1-37:38	Sanheriv's invasion: parallels 2 Kgs 18:13–19:37
+all	read	PSA_46; PSA_47; PSA_48; PSA_66; PSA_67; PSA_76	Psalms of deliverance
+all	read	KI2_20:1-11
+all	drop	CH2_32:24-26; ISA_38:1-8	Hizkiyah's sickness: parallels 2 Kgs 20:1-11
+all	read	ISA_38:9-20	Hizkiyah's song after his recovery (not in Kings)
+all	drop	ISA_38:21-39:8	Hizkiyah's recovery and the envoys: parallels 2 Kgs 20:7-19
+all	read	PSA_88	A prayer from near death
+all	read	KI2_20:12-21
+all	drop	CH2_32:27-33	Hizkiyah's wealth and death: parallels 2 Kgs 20:12-21
+all	read	ISA_40-66	Yeshayah's messages of comfort
+all	read	KI2_21:1-18
+all	drop	CH2_33:1-9	Menasheh's reign: parallels 2 Kgs 21:1-9
+all	read	CH2_33:10-13	Menasheh is taken captive and humbles himself (not in Kings)
+explorer	read	MAN	The prayer of Menasheh
+all	read	CH2_33:14-20
+all	read	KI2_21:19-26
+all	drop	CH2_33:21-25	Amon: parallels 2 Kgs 21:19-26
+all	read	NAH	The coming fall of Nineveh
+all	read	KI2_22:1-2
+all	read	ZEP	Tsefanyah in Yoshiyah's time
+all	read	JER_1-6	Yirmeyah's call in Yoshiyah's time
+all	drop	CH2_34	Yoshiyah's reforms and the scroll: parallels 2 Kgs 22–23
+all	read	KI2_22:3-23:20
+all	drop	KI2_23:21-23	Yoshiyah's Passover: covered by 2 Chr 35:1-19
+all	read	CH2_35:1-19	Yoshiyah's Passover (fuller than Kings)
+all	read	PSA_115; PSA_116; PSA_117; PSA_118	Passover (Hallel) psalms
+all	read	KI2_23:24-27
+all	drop	KI2_23:28-30	Yoshiyah's death: covered by 2 Chr 35:20-27
+all	read	CH2_35:20-27	Yoshiyah's death (fuller than Kings)
+all	read	KI2_23:31-24:7	Yehoahaz and Yehoyakim
+all	drop	CH2_36:1-14	The last kings of Yehudah: parallels 2 Kgs 23:31–24:20
+all	read	JER_7-20; JER_22-23; JER_25-26; JER_35-36; JER_45-49	Yirmeyah in Yehoyakim's time
+all	read	HAB	Havakkuk
+all	read	DAN_1	Daniyel is taken to Bavel
+explorer	read	DNG_13	Susanna (Daniyel as a young man)
+all	read	DAN_2:1-3:23
+explorer	read	DNG_3:24-90	The prayer of Azaryah and the song of the three in the fire
+all	read	DAN_3:24-4:37
+all	read	KI2_24:8-17	Yehoyakin is exiled
+all	read	JER_24; JER_27-29	Yirmeyah after the first exiles (including his letter to them)
+all	read	EZE_1-24	Yehezkel among the exiles before Yerushalem falls
+all	read	KI2_24:18-20; JER_21; JER_34; JER_37; JER_30-33; JER_38-39	Tsidkiyah and the siege
+all	read	KI2_25:1-21; CH2_36:15-21	The fall of Yerushalem
+all	read	PSA_74; PSA_79	Laments over the destroyed temple
+all	read	LAM; PSA_137	Laments
+explorer	read	BAR	Baruch: in Bavel after Yerushalem's destruction
+all	drop	KI2_25:22-26	Gedalyah: covered by Jer 40–41
+all	read	JER_40-44; OBA	After the fall of Yerushalem
+all	read	EZE_25-48; JER_50-51	Messages to the nations, and of restoration
+all	drop	JER_52	The fall of Yerushalem: parallels 2 Kgs 24:18–25:30
+all	read	PSA_42; PSA_43; PSA_44; PSA_89; PSA_102	Psalms from exile
+all	read	KI2_25:27-30	Yehoyakin is released
+explorer	read	LES	2 Esdras: set in Bavel thirty years after Yerushalem's fall
+all	read	DAN_5-12	Daniyel to the time of Koresh
+explorer	read	DNG_14	Bel and the dragon
+all	drop	CH2_36:22-23	Koresh's decree: parallels Ezra 1:1-3
+all	read	EZR_1-2	The first exiles return
+all	read	PSA_120; PSA_121; PSA_123; PSA_125; PSA_126; PSA_128; PSA_129; PSA_130; PSA_134	Songs of the pilgrims going up to Yerushalem
+all	read	EZR_3	The altar and the temple foundations
+all	read	PSA_85; PSA_87; PSA_105; PSA_106; PSA_107; PSA_135; PSA_136	Psalms of return and praise (see Ezra 3:11)
+all	read	EZR_4
+explorer	read	GES_3:1-5:6	1 Esdras: the three guards debate and Zorobabel's return
+all	read	HAG; ZEC; EZR_5-6	The temple is rebuilt
+all	read	PSA_93; PSA_94; PSA_95; PSA_96; PSA_97; PSA_98; PSA_99; PSA_100	Yahweh reigns
+explorer	read	JDT	Judith: set soon after the return from exile
+explorer	read	ESG_1:1	Greek Esther addition A: Mordekai's dream
+all	read	EST_1:1-3:12	Ester
+explorer	read	ESG_3:13	Greek Esther addition B: the king's decree (including Est 3:13)
+standard	read	EST_3:13
+explorer	drop	EST_3:13	Included in ESG 3:13
+all	read	EST_3:14-4:17
+explorer	read	ESG_4:18-47; ESG_5:1-2	Greek Esther additions C and D: the prayers, and Ester approaches the king (including Est 5:1-2)
+standard	read	EST_5:1-2
+explorer	drop	EST_5:1-2	Included in ESG 5:1-2
+all	read	EST_5:3-8:12
+explorer	read	ESG_8:13	Greek Esther addition E: the second decree (including Est 8:13)
+standard	read	EST_8:13
+explorer	drop	EST_8:13	Included in ESG 8:13
+all	read	EST_8:14-10:3
+explorer	read	ESG_10:4-14	Greek Esther addition F: Mordekai explains his dream
+all	read	EZR_7-10; NEH_1:1-7:3	Ezra and Nehemyah
+all	drop	NEH_7:4-73	List of returned exiles: parallels Ezra 2
+all	read	NEH_8	The scroll of Yahweh's instructions is read
+all	read	PSA_119	Loving Yahweh's instructions
+all	read	NEH_9-12
+all	read	PSA_146; PSA_147; PSA_148; PSA_149; PSA_150	Praise psalms (see the wall dedication in Neh 12)
+all	read	NEH_13; MAL	Nehemyah's reforms and Malaki
+explorer	read	MA3	3 Maccabees: Ptolemy IV and the Jews of Egypt
+explorer	read	SIR	Sirach (Ben Sira): wisdom from around 180 BC
+explorer	read	MA1; MA2; MA4	The Maccabean revolt (4 Maccabees reflects on the martyrs of 2 Macc 6–7)
+explorer	read	WIS	Wisdom (of Shelomoh)
+all	read	LUK_1	Gospel harmony: the births of Yohan and Yeshua
+all	read	MAT_1; LUK_2:1-40; MAT_2; LUK_2:41-52
+all	read	LUK_3:1-20	Yohan the immerser's preaching
+all	drop	MAT_3:1-12; MRK_1:1-8	Yohan's preaching: covered by Luke 3:1-20
+all	read	MAT_3:13-17	Yeshua's immersion (with Yohan's objection)
+all	drop	MRK_1:9-13; LUK_3:21-22	Yeshua's immersion and testing: covered by Mat 3:13–4:11
+all	read	LUK_3:23-38	Yeshua's ancestry through Maria (different from Mat 1)
+all	read	MAT_4:1-11	The devil tests Yeshua
+all	drop	LUK_4:1-13	The devil tests Yeshua: parallels Mat 4:1-11
+all	read	JHN_1:19-4:42	Yohan's testimony, the first followers, Kana, Nikodemos, the Shomroni woman
+all	read	MAT_4:12-17	Yeshua begins his Galilee ministry
+all	drop	LUK_4:14-15	Parallels Mat 4:12-17
+all	read	JHN_4:43-54
+all	read	LUK_4:16-30	Rejection at Nazaret
+all	drop	MRK_6:1-6; MAT_13:53-58	Rejection at Nazaret: covered by Luke 4:16-30
+all	read	LUK_5:1-11	The huge catch of fish and the first followers
+all	drop	MAT_4:18-22; MRK_1:14-20	The first followers: covered by Mat 4:12-17 and Luke 5:1-11
+all	read	MRK_1:21-39	Yeshua in Kafarnahum
+all	drop	LUK_4:31-44; MAT_8:14-17	Parallels Mark 1:21-39
+all	read	MAT_4:23-7:29	The sermon on the hillside
+all	drop	LUK_6:17-49	The sermon on the plain: mostly covered by Mat 5–7
+all	read	MAT_8:1-13	The man with leprosy and the Roman officer's slave
+all	drop	MRK_1:40-45; LUK_5:12-16; LUK_7:1-10	Parallels Mat 8:1-13
+all	read	LUK_7:11-17	The widow's son at Nain
+all	read	MRK_2:1-22	The paralysed man, Levi, and fasting
+all	drop	MAT_9:1-17; LUK_5:17-39	Parallels Mark 2:1-22
+all	read	JHN_5	Healing at the pool
+all	read	MRK_2:23-3:6	The rest day controversies
+all	drop	MAT_12:1-14; LUK_6:1-11	Parallels Mark 2:23–3:6
+all	read	MAT_12:15-21	God's chosen servant (Isa 42)
+all	drop	MRK_3:7-12	Crowds: covered by Mat 4:23-25 and 12:15-16
+all	read	MRK_3:13-19	The twelve are chosen
+all	drop	LUK_6:12-16; MAT_10:1-4	The twelve: parallels Mark 3:13-19
+all	read	MAT_11	Yohan's question, and rest for the weary
+all	drop	LUK_7:18-35; LUK_10:13-16; LUK_10:21-24	Parallels Mat 11
+all	read	LUK_7:36-8:3	The woman who anoints Yeshua's feet, and the women who supported him
+all	read	MRK_3:20-35	Accused of using demonic power, and Yeshua's family
+all	drop	MAT_12:22-32; MAT_12:46-50; LUK_11:14-23; LUK_8:19-21	Parallels Mark 3:20-35
+all	read	MAT_12:33-45	A tree and its fruit, and the sign of Yonah
+all	drop	LUK_11:24-26; LUK_11:29-32	Parallels Mat 12:38-45
+all	read	MAT_13:1-52	Parables about God's kingdom
+all	drop	MRK_4:1-25; MRK_4:30-34; LUK_8:4-18; LUK_13:18-21	Parables: covered by Mat 13
+all	read	MRK_4:26-29	The sprouting seed (only in Mark)
+all	read	MRK_4:35-5:43	The storm, the man with many demons, Yairos's daughter
+all	drop	MAT_8:18-34; MAT_9:18-26; LUK_8:22-56	Parallels Mark 4:35–5:43 (and Luke 9:57-62)
+all	read	MAT_9:27-38	Two blind men, a man who couldn't talk, the large harvest
+all	read	MAT_10:5-42	The twelve are sent out
+all	drop	MRK_6:7-13; LUK_9:1-6; LUK_12:1-12; LUK_12:49-53	Parallels Mat 10
+all	read	MRK_6:14-29	The execution of Yohan the immerser
+all	drop	MAT_14:1-12; LUK_9:7-9	Parallels Mark 6:14-29
+all	read	JHN_6:1-15	Feeding 5,000 families
+all	drop	MRK_6:30-44; MAT_14:13-21; LUK_9:10-17	Feeding 5,000: covered by John 6:1-15
+all	read	MAT_14:22-36	Yeshua and Kefa walk on the lake
+all	drop	MRK_6:45-56; JHN_6:16-24	Parallels Mat 14:22-36
+all	read	JHN_6:25-71	The bread of life
+all	read	MRK_7; MRK_8:1-26	Tradition, a non-Jewish woman's faith, feeding 4,000, a blind man at Beyt-Tsayda
+all	drop	MAT_15:1-16:12	Parallels Mark 7:1–8:21
+all	read	MAT_16:13-17:13	Kefa's acknowledgement, the cost of following, the transfiguration
+all	drop	MRK_8:27-9:13; LUK_9:18-36	Parallels Mat 16:13–17:13
+all	read	MRK_9:14-32	The boy with a stubborn demon
+all	drop	MAT_17:14-23; LUK_9:37-45	Parallels Mark 9:14-32
+all	read	MAT_17:24-27; MAT_18:1-9	The temple tax, and who is the greatest
+all	drop	MRK_9:33-37; MRK_9:42-50; LUK_9:46-48; LUK_17:1-4	Parallels Mat 18:1-9 (and Mat 18:15-22)
+all	read	MRK_9:38-41	Others serving Yeshua
+all	drop	LUK_9:49-50	Parallels Mark 9:38-40
+all	drop	MAT_18:10-14	The lost sheep: Luke 15 is read instead
+all	read	MAT_18:15-35	Confronting and forgiving
+all	read	JHN_7:1-10:21	At the festival of shelters, and the good shepherd
+all	read	LUK_9:51-10:12; LUK_10:17-20; LUK_10:25-11:13; LUK_11:27-28	Towards Yerushalem: the 72, the good Shomroni, Marta and Miryam, prayer
+all	drop	LUK_11:33-54	Parallels Mat 5:15; 6:22-23; 23:1-36
+all	read	LUK_12:13-21; LUK_12:35-40	The rich fool, and being ready
+all	drop	LUK_12:22-34; LUK_12:41-48; LUK_12:54-59	Parallels Mat 6:19-34; 24:45-51; 16:2-3; 5:25-26
+all	read	LUK_13:1-17; LUK_13:22-35	Repentance, the fig tree, the bent-over woman, the narrow door
+all	drop	MAT_23:37-39	Yeshua's concern for Yerushalem: covered by Luke 13:34-35
+all	read	LUK_14:1-33	Humility, the great dinner, the cost of following
+all	drop	LUK_14:34-35	Salt: covered by Mat 5:13
+all	read	LUK_15-16; LUK_17:5-18:14	The lost things, the shrewd manager, the rich man and Eleazar, ten lepers, persistent prayer
+all	read	JHN_10:22-11:57	The festival of dedication, and Eleazar raised
+all	read	MAT_19:1-12	Divorce
+all	drop	MRK_10:1-12	Parallels Mat 19:1-12
+all	read	MRK_10:13-31; MAT_19:30-20:16; MRK_10:32-52	The children, the rich man, the vineyard workers, Bar-Timaios
+all	drop	MAT_19:13-29; MAT_20:17-34; LUK_18:15-43	Parallels Mark 10:13-52
+all	read	LUK_19:1-10	Zakay
+all	drop	LUK_19:11-27	Parable about servants: covered by Mat 25:14-30
+all	read	JHN_12:1-11	Miryam anoints Yeshua at Beyt-Anya
+all	drop	MRK_14:3-9; MAT_26:6-13	Parallels John 12:1-8
+all	read	LUK_19:28-44	The jubilant entry into Yerushalem
+all	drop	MAT_21:1-11; MRK_11:1-11; JHN_12:12-19	Parallels Luke 19:28-40
+all	read	MRK_11:12-33	The fig tree, the temple traders, Yeshua's authority
+all	drop	MAT_21:12-27; LUK_19:45-20:8	Parallels Mark 11:12-33
+all	read	MAT_21:28-22:33	Parables and questions in the temple
+all	drop	MRK_12:1-27; LUK_20:9-40	Parallels Mat 21:33–22:33
+all	read	MRK_12:28-34	The most important command (the teacher not far from the kingdom)
+all	drop	MAT_22:34-40	Parallels Mark 12:28-34
+all	read	MAT_22:41-23:36	David's descendant, and warnings to the religious leaders
+all	drop	MRK_12:35-40; LUK_20:41-47	Parallels Mat 22:41–23:36
+all	read	MRK_12:41-44	The widow's donation
+all	drop	LUK_21:1-4	Parallels Mark 12:41-44
+all	read	MAT_24-25	The end of the age
+all	drop	MRK_13; LUK_21:5-33	Parallels Mat 24
+all	read	LUK_21:34-38; JHN_12:20-50	Stay alert; Yeshua predicts his death
+all	read	MAT_26:1-5; MAT_26:14-16	The plot, and Yehudah's thirty silver coins
+all	drop	MRK_14:1-2; MRK_14:10-11; LUK_22:1-6	Parallels Mat 26:1-5, 14-16
+all	read	LUK_22:7-13; JHN_13:1-20; LUK_22:14-22; JHN_13:21-35; LUK_22:23-38	The last Passover meal
+all	drop	MAT_26:17-35; MRK_14:12-31; JHN_13:36-38	Parallels Luke 22:7-38 and John 13
+all	read	JHN_14-17	Yeshua's farewell teaching and prayer
+all	read	MRK_14:32-42	Prayer at Gethsaimanai
+all	drop	MAT_26:36-46; LUK_22:39-46	Parallels Mark 14:32-42
+all	read	JHN_18:1-11; LUK_22:49-53	The arrest (and the healing of the servant's ear)
+all	drop	MAT_26:47-56; MRK_14:43-52; LUK_22:47-48	Parallels John 18:1-11 and Luke 22:49-53
+all	read	JHN_18:12-27; MRK_14:53-65	Before Hanan and the Jewish council; Kefa disowns Yeshua
+all	drop	MAT_26:57-75; MRK_14:66-72; LUK_22:54-71	Parallels John 18:12-27 and Mark 14:53-65
+all	read	MAT_27:1-10	Yehudah's regret
+all	read	JHN_18:28-38; LUK_23:6-12; MAT_27:15-26; JHN_19:1-16	Before Pilatos and Herodes
+all	drop	MRK_15:1-20; LUK_23:1-5; MAT_27:11-14; JHN_18:39-40; LUK_23:13-25; MAT_27:27-31	Parallels John 18:28–19:16 and Mat 27:15-26
+all	read	LUK_23:26-43; JHN_19:17-27; MAT_27:45-56; JHN_19:28-42; MAT_27:62-28:15	The execution, death, burial and empty tomb
+all	drop	MAT_27:32-44; MRK_15:21-47; LUK_23:44-56; MAT_27:57-61	Parallels the other execution and burial accounts
+all	read	JHN_20:1-18	Yeshua appears to Miryam from Magdala
+all	drop	MRK_16:1-11; LUK_24:1-12	Parallels Mat 28:1-10 and John 20:1-18
+all	read	LUK_24:13-49	On the road to Emmaous, and to the apprentices
+all	drop	MRK_16:12-18; JHN_20:19-23	Parallels Luke 24:13-49
+all	read	JHN_20:24-21:25; MAT_28:16-20	Toma, breakfast by the lake, the commission
+all	drop	MRK_16:19-20; LUK_24:50-53	The ascension: covered by Acts 1:6-11
+all	read	ACT_1-12	The early assemblies
+all	read	JAM	Ya'akov's letter (an early date is assumed)
+all	read	ACT_13-14; GAL	Paulos's first journey, and his letter to Galatia
+all	read	ACT_15:1-18:17; TH1; TH2	The Yerushalem meeting, the second journey, and the letters from Korinthos
+all	read	ACT_18:18-19:20; CO1	The third journey, and the first letter to Korinthos from Efesos
+all	read	ACT_19:21-20:6; CO2; ROM	The second letter to Korinthos from Makedonia, then Romans from Korinthos
+all	read	ACT_20:7-28:31	To Yerushalem, Kaisareia and Romai
+all	read	EPH; COL	Letters from prison
+explorer	read	LAO	Laodiceans (see Col 4:16)
+all	read	PHM; PHP	More letters from prison
+all	read	TI1; TIT; PE1; HEB; PE2; TI2; JDE	Later letters
+all	read	JN1; JN2; JN3; REV	Yohan's letters and the revelation

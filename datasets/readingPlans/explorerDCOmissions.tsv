@@ -1,0 +1,13 @@
+# Passages of the OET-RV DC books which are omitted from both explorer reading plans
+#   because they duplicate (in Greek form) text that's already read from the 66 books.
+# The Greek-only additions in these books ARE read (see README.md).
+# References use BOS book codes; separate multiple references with semicolons.
+Reference	Comment
+ESG_1:2-3:12	Greek Esther: parallels Est 1:1–3:12 (Addition A at ESG 1:1 is read)
+ESG_3:14-4:17	Greek Esther: parallels Est 3:14–4:17 (Addition B at ESG 3:13 is read)
+ESG_5:3-8:12	Greek Esther: parallels Est 5:3–8:12 (Additions C at ESG 4:18-47 and D at ESG 5:1-2 are read)
+ESG_8:14-10:3	Greek Esther: parallels Est 8:14–10:3 (Addition E at ESG 8:13 and F at ESG 10:4-14 are read)
+DNG_1:1-3:23	Greek Daniel: parallels Dan 1:1–3:23 (the Prayer of Azariah and Song of the Three at DNG 3:24-90 are read)
+DNG_3:91-12:13	Greek Daniel: parallels Dan 3:24–12:13 (Susanna in DNG 13 and Bel and the Dragon in DNG 14 are read)
+GES_1:1-2:30	1 Esdras: parallels 2 Chr 35:1–36:23, Ezra 1:1-11 and Ezra 4:7-24
+GES_5:7-9:55	1 Esdras: parallels Ezra 2:1–10:44 and Neh 7:73–8:12 (the three guards story in GES 3:1–5:6 is read)
