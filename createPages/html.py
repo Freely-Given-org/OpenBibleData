@@ -134,6 +134,7 @@ CHANGELOG:
     2026-11-11 Document the updated-measure marker in OET-RV customisations.
     2026-11-20 Don't underline the preceding space when a hideable book (e.g., INT/FRT) is selected.
     2026-11-30 Add compareMSBWithBSB() which ignores Greek/Hebrew word links when comparing.
+    2026-12-08 Add readingPlansIndex and readingPlan page types.
 """
 import logging
 import re
@@ -177,7 +178,7 @@ NEWLINE = '\n'
 KNOWN_PAGE_TYPES = ('site', 'TopIndex', 'details', 'AllDetails',
                     'book','bookIndex', 'chapter','chapterIndex', 'section','sectionIndex',
                     'relatedPassage','relatedSectionIndex',
-                    'topicPassages','topicsIndex', 'kingdom',
+                    'topicPassages','topicsIndex', 'readingPlansIndex','readingPlan', 'kingdom',
                     'parallelVerse', 'interlinearVerse', 'simpleVerse',
                     'dictionaryMainIndex','dictionaryLetterIndex','dictionaryEntry','dictionaryIntro',
                     'word','lemma','morpheme', 'person','location', 'statistics', 'StrongsPage',

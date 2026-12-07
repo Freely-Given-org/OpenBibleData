@@ -9,6 +9,7 @@
 //!
 //! Byte-for-byte output fidelity with the original Python functions is
 //! guarded by createPages/golden_makeTop.py.
+//! Changelog: 2026-12-08 Add the Plans (reading plans) link after Topics.
 //! Changelog: 2026-11-19 Rename the Dictionary link to Dictionaries.
 //! Changelog: 2026-11-06 Add Downloads beside OET Key.
 //! Changelog: 2026-11-01 Adapt missing-book links after section-to-chapter rewrites.
@@ -54,7 +55,7 @@ pub struct PageChromeConfig {
     /// Precomputed `makeSafeString(versionAbbreviation)` for each version.
     pub safe_names: HashMap<String, String>,
     /// Decoration key -> [prefix, suffix]; includes pseudo entries such as
-    /// 'Related', 'Topics', 'Parallel', 'Interlinear', 'Reference',
+    /// 'Related', 'Topics', 'Plans', 'Parallel', 'Interlinear', 'Reference',
     /// 'Dictionaries', 'Search'.
     pub decorations: HashMap<String, [String; 2]>,
     /// Version abbreviation -> long Bible name (state.BibleNames).
@@ -164,7 +165,8 @@ fn css_filename_for(page_type: &str, version_abbreviation: Option<&str>) -> Resu
         "dictionaryLetterIndex" | "dictionaryEntry" | "dictionaryIntro" => "BibleDict.css",
         "site" | "details" | "AllDetails" | "search" | "about" | "news" | "OETKey" | "TopIndex"
         | "kingdom" | "statistics" | "bookIndex" | "chapterIndex" | "sectionIndex"
-        | "relatedSectionIndex" | "topicsIndex" | "dictionaryMainIndex" | "StrongsIndex"
+        | "relatedSectionIndex" | "topicsIndex" | "readingPlansIndex" | "readingPlan"
+        | "dictionaryMainIndex" | "StrongsIndex"
         | "wordIndex" | "lemmaIndex" | "morphemeIndex" | "personIndex" | "locationIndex"
         | "statisticsIndex" | "referenceIndex" => "BibleSite.css",
         other => return Err(PageChromeError::UnknownPageType(other.to_string())),
@@ -446,6 +448,13 @@ fn work_nav_list_core(
     )?;
     append_pseudo_link(
         &mut initial_version_list,
+        &["readingPlan", "readingPlansIndex"],
+        "Plans",
+        "Bible reading plans based on OET sections",
+        "pln/",
+    )?;
+    append_pseudo_link(
+        &mut initial_version_list,
         &["referenceIndex"],
         "Reference",
         "Reference index",
@@ -665,6 +674,7 @@ mod tests {
                 ("Interlinear", bold.clone()),
                 ("Simple", bold.clone()),
                 ("Topics", bold.clone()),
+                ("Plans", bold.clone()),
                 ("Reference", bold.clone()),
                 ("Dictionaries", bold.clone()),
                 ("Search", bold.clone()),
@@ -853,6 +863,23 @@ mod tests {
         let top = make_top_core(&cfg, 1, None, "parallelVerse", Some("GAL_3_16.htm")).unwrap();
         assert!(top.trim_end().ends_with("</div><!--header-->"));
         assert!(!top.contains("viewLst"));
+    }
+
+    #[test]
+    fn test_plans_link_between_topics_and_reference() {
+        let cfg = test_config();
+        let top = make_top_core(&cfg, 1, None, "topicPassages", None).unwrap();
+        let wrk = &top[top.find("<p class=\"wrkLst\">").unwrap()..top.find("<!--wrkLst-->").unwrap()];
+        let plans = wrk.find("href=\"../pln/\">Plans</a>").expect("Plans link");
+        assert!(wrk.find("Topics").unwrap() < plans);
+        assert!(plans < wrk.find(">Reference</a>").unwrap());
+        for page_type in ["readingPlan", "readingPlansIndex"] {
+            let top = make_top_core(&cfg, 1, None, page_type, None).unwrap();
+            let wrk = &top[top.find("<p class=\"wrkLst\">").unwrap()..top.find("<!--wrkLst-->").unwrap()];
+            assert!(wrk.contains("\u{2003}Plans\u{2003}")); // plain, unlinked Plans on its own pages
+            assert!(!wrk.contains("/pln/"));
+            assert!(top.contains("BibleSite.css"));
+        }
     }
 
     #[test]

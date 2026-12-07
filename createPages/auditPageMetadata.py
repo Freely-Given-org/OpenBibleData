@@ -5,6 +5,7 @@
 CHANGELOG:
     2026-11-05 Report missing metadata, title collisions and invalid canonical targets by page family.
     2026-11-09 Resolve directory canonical URLs to their generated index.htm pages.
+    2026-12-08 Treat pln (reading plans) pages as a page family.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -56,7 +57,7 @@ def pageFamily(parts):
         return 'site'
     if parts[0] in ('ref','UBS'):
         return '/'.join(parts[:2]) if len(parts) > 2 else parts[0]
-    if parts[0] in ('par','lst','ilr','rel','tpc','dct'):
+    if parts[0] in ('par','lst','ilr','rel','tpc','pln','dct'):
         return parts[0]
     return parts[-2] if len(parts)>2 else 'edition'
 

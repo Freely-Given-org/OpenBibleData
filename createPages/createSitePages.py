@@ -91,6 +91,7 @@ CHANGELOG:
     2026-11-19 Make the UBS HOTTP details page (and clean its folder).
     2026-11-22 Drop the parentheses around traditional names in OET book-link hover titles.
     2026-11-25 Copy the OET wide logo and logo mark (linked from generated pages) from createPages/logos/.
+    2026-12-08 Add the reading Plans pages (pln/).
 """
 from pathlib import Path
 import os
@@ -118,6 +119,7 @@ from createParallelPassagePages import createParallelPassagePages
 from createParallelVersePages import createParallelVersePages
 from createVerseListPages import createVerseListPages
 from createTopicPages import createTopicPages, createKingdomPages
+from createPlanPages import createPlanPages
 from createOETInterlinearPages import createOETInterlinearPages
 from createOETReferencePages import createOETReferencePages
 from createAppJsonFiles import createAppJsonFiles
@@ -407,6 +409,7 @@ def _createSitePages() -> bool:
         if (DEBUGGING_THIS_MODULE) or BibleOrgSysGlobals.verbosityLevel >= 2:
             vPrint( 'Normal', DEBUGGING_THIS_MODULE, f"\nNOT GENERATING new {'TEST ' if state.TEST_MODE_FLAG else ''}reference pages (Interlinear & parallel passages, topic and kingdom pages, OET html & json word pages, UBS dict, Tyndale Dict)." )
 
+    createPlanPages( 1, state.TEMP_BUILD_FOLDER.joinpath('pln/'), state ) # Quick, so always rebuilt
     _createDetailsPages( 0, state.TEMP_BUILD_FOLDER, state )
     if state.CREATE_SEARCH_INDEX_FLAG:
         from searchIndex import buildSearch
@@ -548,6 +551,8 @@ def _cleanHTMLFolders( folder:Path, state:State ) -> bool:
         for searchFolder in ('search', '.searchRecords'):
             if folder.joinpath(searchFolder).exists():
                 shutil.rmtree(folder.joinpath(searchFolder))
+    try: shutil.rmtree( folder.joinpath( 'pln/' ) ) # Reading plan pages are always rebuilt
+    except FileNotFoundError: pass
     if state.CREATE_PARALLEL_VERSE_PAGES is not None:
         try: shutil.rmtree( folder.joinpath( 'par/' ) )
         except FileNotFoundError: pass
@@ -1086,6 +1091,7 @@ def _createNewsPage( level:int, buildFolder:Path, state:State ) -> bool:
     newsHTML = f'''<h1 id="Top">{state.SITE_NAME} News</h1>
 <p class="about">Recent {state.SITE_NAME} ({state.SITE_ABBREVIATION}) site developments:</p>
 <ul>
+<li><b>2026-Dec-8</b>: We added four different <a href="{'../'*level}pln/">annual Bible reading plans</a> to the site.</li>
 <li><b>2026-Oct-17</b>: We fixed the annoying tendency of detecting a left/right (previous/next page) scroll when trying to do a vertical (up/down) scroll on a page.</li>
 <li><b>2026-Oct-1</b>: We added <em>Garth’s Hyper-literal Translation</em> as a helpful tool to look into the New Testament Greek.</li>
 <li><b>2026-Sep-19</b>: We added a more concise <a href="{'../'*level}lst/MRK/C1V1.htm#Top">‘simple verse list’</a> mode to display a list of verses with less formatting and whitespace, for easier comparisons of renderings (and probably easier copying/pasting as well).</li>
@@ -1277,6 +1283,7 @@ def _createMainIndexPage( level, folder:Path, state:State ) -> bool:
 <p class="note">The <a href="lst/"><b>Simple</b> verse list</a> view is similar to the <em>Parallel verse</em> view, except much more compact.</p>
 <p class="note">The <a href="ilr/"><b>Interlinear</b> verse</a> view shows the OET-RV and OET-LV aligned with the original Hebrew or Greek words (including a ‘reverse interlinear’).</p>
 <p class="note"><b><a href="tpc/">Topics</a></b> takes you to an index of several hundred interesting topics which each have a list of passages displayed for you to read through to come to your own conclusions.</p>
+<p class="note"><b><a href="pln/">Plans</a></b> offers four 365-day Bible reading plans (traditional or chronological, with or without the deuterocanonical books) based on OET sections, and a page where you can choose a plan and see each day’s readings.</p>
 <p class="note">The <b><a href="ref/">Reference</a></b> link makes both Hebrew and Greek word lists and also Strong’s numbers lists available for further study, as well as lists of Bible people, places, flora, and fauna, etc.</p>
 <p class="note">The <b><a href="dct/">Dictionaries</a></b> link takes you to our adapted <em>Tyndale Bible Dictionary</em> and <em>UBS Hebrew and Greek dictionaries</em>.</p>
 <p class="note">The <b><a href="Search.htm">Search</a></b> link allows you to find English words (from a range of versions), or even Greek/Hebrew words, within the Bible texts.</p>

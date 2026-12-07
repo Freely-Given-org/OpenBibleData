@@ -78,6 +78,39 @@ p.NorthernKingdom { color:purple; }
 p.SouthernKingdom { color:green; }
 p.BothKingdoms { color:orange; }
 
+/* 2026-12-08 Reading plan pages (pln/), incl. classes made by readingPlan.js */
+p.plnJump { text-align:center; }
+.plnJump a { color:var(--plan-link,#1f4f99); margin:0 0.2em; }
+ul.plnList li { margin-bottom:0.5em; }
+table.plan { border-collapse:collapse; width:100%; }
+table.plan th { text-align:left; border-bottom:2px solid grey; padding:0.2em 0.5em; }
+table.plan td { vertical-align:top; border-bottom:1px solid lightgrey; padding:0.3em 0.5em; }
+td.plnDay { text-align:right; font-weight:bold; }
+td.plnRdgs {}
+td.plnWords { text-align:right; font-size:0.8em; color:grey; white-space:nowrap; }
+p.plnRdg { margin:0.1em 0 0.3em 0; }
+.plnRdg a { color:var(--plan-link,#1f4f99); }
+.plnRdg a:hover { text-decoration:underline; }
+.plnJump a:hover { text-decoration:underline; }
+span.plnTrk { display:inline-block; min-width:4.5em; font-size:0.8em; font-variant:small-caps; color:grey; }
+span.plnSecs { font-size:0.85em; }
+div.myPlan { max-width:50em; }
+div.plnToday { border:1px solid grey; border-radius:0.5em; padding:0.2em 1em 0.5em 1em; margin-bottom:1em; }
+h2.plnHeading { margin-bottom:0.2em; }
+.plnHeading a { color:inherit; }
+.plnDayHeading a { color:var(--plan-link,#1f4f99); }
+p.plnStatus { font-weight:bold; }
+p.plnWords { font-size:0.8em; color:grey; }
+label.plnDone { display:block; margin:0.5em 0; }
+p.plnNav { margin-top:0.8em; }
+.plnNav button { font-size:1em; padding:0.2em 0.8em; margin-right:0.3em; }
+form button { font-size:1em; padding:0.2em 0.8em; margin-right:0.3em; }
+details.plnSettings { margin-bottom:1em; }
+details.plnSettings summary { cursor:pointer; font-weight:bold; }
+details.plnSettings fieldset { margin:0.5em 0; }
+label.plnChoice { display:block; margin:0.3em 0; }
+html[data-theme="dark"] { --plan-link:#a8c7fa; }
+
 /* 2026-10-31 OET passage previews on kingdom pages and reference indexes.
  * Match the existing chapter/verse styles, including the full ADD family. */
 small.versificationRef {}

@@ -13,6 +13,7 @@ CHANGELOG:
     2026-11-19 Rename the Dictionary view to Dictionaries.
     2026-11-12 Whole-document (byDoc) pages keep the chapter bar but no verse bar.
     2026-11-18 Enlarge the bottom selection bar on pages that hold nothing but selection bars.
+    2026-12-08 Add the Plans independent view.
     2026-11-27 Label generated chapter/verse rows with the book abbreviation (incl. any traditional one,
                    e.g., '2 KEF (2 PET)'), not the BOS book code, and recognise a book name that starts with a span.
 """
@@ -36,7 +37,7 @@ _ATTRIBUTE_ESCAPES={'"':'&quot;'}
 # must change its URL: the CDN otherwise serves the previous controls for hours.
 _SCRIPT_VERSION=sha256(Path(__file__).with_suffix('.js').read_bytes()).hexdigest()[:12]
 _COMMON_STYLE_VERSION=sha256(Path(__file__).with_name('common.css').read_bytes()).hexdigest()[:12]
-INDEPENDENT_VIEWS=('Related','Parallel','Simple','Interlinear','Topics','Reference','Dictionaries','Search')
+INDEPENDENT_VIEWS=('Related','Parallel','Simple','Interlinear','Topics','Plans','Reference','Dictionaries','Search')
 
 
 def _attr(value):return escape(str(value),_ATTRIBUTE_ESCAPES)

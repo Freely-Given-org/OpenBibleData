@@ -44,6 +44,7 @@ CHANGELOG:
     2026-11-01 Check base Rust chrome independently of the reference-aware navigation wrapper.
     2026-11-06 Add Downloads beside OET Key in the reference chrome.
     2026-11-19 Rename the Dictionary link to Dictionaries.
+    2026-12-08 Add the Plans link between Topics and Reference.
 """
 import unittest
 
@@ -96,7 +97,7 @@ def _ref_makeTop( level:int, versionAbbreviation:str|None, pageType:str, version
     elif pageType in ('site', 'details','AllDetails', 'search', 'about', 'news', 'OETKey', 'TopIndex',
                       'kingdom', 'statistics',
                       'bookIndex','chapterIndex','sectionIndex',
-                      'relatedSectionIndex', 'topicsIndex', 'dictionaryMainIndex','StrongsIndex',
+                      'relatedSectionIndex', 'topicsIndex', 'readingPlansIndex','readingPlan', 'dictionaryMainIndex','StrongsIndex',
                       'wordIndex','lemmaIndex','morphemeIndex','personIndex','locationIndex','statisticsIndex','referenceIndex' ):
         cssFilename = 'BibleSite.css'
     else: unexpected_page_type
@@ -235,6 +236,10 @@ def _ref_makeWorkNavListParagraph( level:int, versionAbbreviation:str|None, page
         initialVersionList.append( 'Topics' )
     else: # add a link for topics
         initialVersionList.append( f'''{state.BibleVersionDecorations['Topics'][0]}<a title="Collections of OET passages organised by topic" href="{'../'*level}tpc/">Topics</a>{state.BibleVersionDecorations['Topics'][1]}''' )
+    if pageType in ('readingPlan','readingPlansIndex'):
+        initialVersionList.append( 'Plans' )
+    else: # add a link for reading plans
+        initialVersionList.append( f'''{state.BibleVersionDecorations['Plans'][0]}<a title="Bible reading plans based on OET sections" href="{'../'*level}pln/">Plans</a>{state.BibleVersionDecorations['Plans'][1]}''' )
     if pageType == 'referenceIndex':
         initialVersionList.append( 'Reference' )
     else: # add a link for reference

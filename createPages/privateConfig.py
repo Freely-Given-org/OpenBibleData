@@ -8,6 +8,7 @@ CHANGELOG:
     2026-11-01 Reserve the native search output folder.
     2026-11-19 Reserve the HOTTP output folder.
     2026-11-22 Name test-mode pickles .OBD_Test_mode_Bible.pickle (was .OBD_Private_Bible.pickle).
+    2026-12-08 Reserve the pln (reading plans) folder.
 """
 from copy import deepcopy
 from pathlib import Path
@@ -16,7 +17,7 @@ import tomllib
 
 
 PRIVATE_SETTINGS_PATH = Path(__file__).with_name('privateSettings.toml')
-_PAGE_FOLDERS = {'par', 'lst', 'ilr', 'rel', 'tpc', 'ref', 'app', 'dct', 'UBS',
+_PAGE_FOLDERS = {'par', 'lst', 'ilr', 'rel', 'tpc', 'pln', 'ref', 'app', 'dct', 'UBS',
                  'pagefind', 'search', 'PLBL', 'HAP', 'SOTN', 'UTN', 'TOSN', 'TOBD', 'HOTTP', 'THBD', 'BMM', 'OBI'}
 
 

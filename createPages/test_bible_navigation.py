@@ -12,6 +12,7 @@ CHANGELOG:
     2026-11-12 Whole-document pages get a chapter bar but no verse bar.
     2026-11-18 Only the bottom bar of selection-only pages is enlarged.
     2026-11-27 Generated rows show the book abbreviation (with any traditional one), not the BOS book code.
+    2026-12-08 Expect the Plans independent view too (nine altogether).
 """
 from pathlib import Path
 from hashlib import sha256
@@ -203,7 +204,7 @@ class BibleNavigationTests(unittest.TestCase):
                     self.assertNotIn('>Parallel<',modes)
                 versions=re.search(r'<p class="wrkLst">(.*?)</p>',top)[1]
                 self.assertIn('>Parallel<',versions)
-                self.assertEqual(versions.count('class="independentView"'),8)
+                self.assertEqual(versions.count('class="independentView"'),9)
                 scriptVersion=sha256(Path(__file__).with_name('bibleNavigation.js').read_bytes()).hexdigest()[:12]
                 self.assertIn(f'bibleNavigation.js?v={scriptVersion}"',top)
                 self.assertEqual(checkHtmlForMissingStyles(pageType,top),[])

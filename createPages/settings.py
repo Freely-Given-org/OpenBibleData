@@ -61,6 +61,7 @@ CHANGELOG:
     2026-11-19 Rename the Dictionary view decoration to Dictionaries.
     2026-11-20 Describe the their-name-first adaptation of the UTN and SOTN notes.
     2026-11-20 Use the OET-RV spelling Ya’akov in the James name note.
+    2026-12-08 Add Plans (reading plans) decoration.
 """
 from pathlib import Path
 from privateConfig import configurePrivateBuild
@@ -293,7 +294,7 @@ class State:
         'UHB':('<b>','</b>'),
         'BrTr':('<small>','</small>'),'BrLXX':('',''),
         'Related':('<b>','</b>'), 'Parallel':('<b>','</b>'), 'Interlinear':('<b>','</b>'), 'Simple':('<b>','</b>'),
-                'Topics':('<b>','</b>'), 'Reference':('<b>','</b>'), 'Dictionaries':('<b>','</b>'), 'Search':('<b>','</b>'),
+                'Topics':('<b>','</b>'), 'Plans':('<b>','</b>'), 'Reference':('<b>','</b>'), 'Dictionaries':('<b>','</b>'), 'Search':('<b>','</b>'),
         # NOTES:
         'TOSN':('',''),'UTN':('',''),
         }
