@@ -5,6 +5,7 @@
 
 CHANGELOG:
     2026-11-30 Check that Greek/Hebrew word links don't cause false MSB highlights
+    2026-12-09 Check that a line break isn't highlighted (ROM 9:28 left an unremovable <br> on verse-list pages)
 """
 #
 # test_msb_bsb_comparison.py
@@ -81,6 +82,16 @@ class CompareMSBWithBSBTests(unittest.TestCase):
         BSBHtml = '<span class="BSB_verseTextChunk">on the roads now</span>'
         MSBHtml = '<span class="MSB_verseTextChunk">on the road now</span>'
         self.assertIn(f'the {hilite("road")} now', compareMSBWithBSB('test', MSBHtml, BSBHtml))
+
+    def test_line_break_difference_isnt_highlighted(self):
+        # ROM 9:28: MSB breaks the line where BSB continues, so the first difference is the '\n' before '<br>'
+        BSBHtml = '<span class="BSB_verseTextChunk">carry out [His] sentence on the earth thoroughly.</span>'
+        MSBHtml = ('<span class="MSB_verseTextChunk">carry out [His] sentence</span>\n<br>\u2003⇔\u202f'
+                   '<span class="MSB_verseTextChunk">thoroughly in righteousness.</span>')
+        result = compareMSBWithBSB('ROM_9:28', MSBHtml, BSBHtml)
+        self.assertEqual(result.count(MSB_DIFFERENCE_HILITE_START), 1)
+        self.assertIn('</span>\n<br>\u2003', result) # The line break must stay removable by its callers
+        self.assertIn(f'\u2003{hilite("⇔")}\u202f', result)
 
 
 if __name__ == '__main__':

@@ -136,6 +136,7 @@ CHANGELOG:
     2026-11-30 Add compareMSBWithBSB() which ignores Greek/Hebrew word links when comparing.
     2026-12-08 Add readingPlansIndex and readingPlan page types.
     2026-12-08 Recognise table/tr/th/td/ul/label/details.class selectors in the Python CSS loader, matching Rust.
+    2026-12-09 compareMSBWithBSB() never highlights whitespace (e.g., the '\\n' before a '<br>'), but the next word instead.
 """
 import logging
 import re
@@ -165,7 +166,7 @@ from openbibledata_rust import (
 )
 
 
-LAST_MODIFIED_DATE = '2026-11-30' # by RJH
+LAST_MODIFIED_DATE = '2026-12-09' # by RJH
 SHORT_PROGRAM_NAME = "html"
 PROGRAM_NAME = "OpenBibleData HTML functions"
 PROGRAM_VERSION = '1.0.16'
@@ -858,19 +859,33 @@ def compareMSBWithBSB( where:str, MSBHtml:str, BSBHtml:str ) -> str:
     else: return MSBHtml # No difference found that we can highlight
 
     # Find the whole word containing the difference
+    #   Any whitespace separates words, e.g., the '\n' before a '<br>' must never be highlighted
+    #       (callers like createVerseListPages need to find '\n<br>' to remove the line break)
+    def skipToWord( ix:int ) -> int:
+        """Skip over any whitespace and whole tags (e.g., '</span>\\n<br>\\u2003') to the next word."""
+        while ix < stopIx:
+            if strippedMSB[ix].isspace(): ix += 1
+            elif strippedMSB[ix] == '<':
+                closeIx = strippedMSB.find( '>', ix )
+                if closeIx == -1 or closeIx >= stopIx: break
+                ix = closeIx + 1
+            else: break
+        return ix
+    def findWordEnd( ix:int ) -> int:
+        while ix < stopIx and not strippedMSB[ix].isspace() and strippedMSB[ix] != '<': ix += 1
+        return ix
+
     start = diffIx
-    if strippedMSB[diffIx] == ' ' \
+    if strippedMSB[diffIx].isspace() \
     and not (diffIx < len(strippedBSB) and strippedBSB[diffIx].isalnum()):
         # BSB's word ended here too, so it's the following MSB word that's extra/different
-        while start < stopIx and strippedMSB[start] == ' ': start += 1
+        start = skipToWord( start )
     else: # back up to the start of this word (e.g., if BSB's word continues, like 'road' vs 'roads')
-        while start > 0 and strippedMSB[start-1] not in ' >': start -= 1
-    end = max( diffIx, start )
-    while end < stopIx and strippedMSB[end] not in ' <': end += 1
-    if end == start: # the difference is a space but there's no word before it
-        while start < stopIx and strippedMSB[start] == ' ': start += 1
-        end = start
-        while end < stopIx and strippedMSB[end] not in ' <': end += 1
+        while start > 0 and not strippedMSB[start-1].isspace() and strippedMSB[start-1] != '>': start -= 1
+    end = findWordEnd( max( diffIx, start ) )
+    if end == start: # the difference is whitespace but there's no word before it
+        start = skipToWord( start )
+        end = findWordEnd( start )
         if end == start: return MSBHtml # Nothing we can highlight
 
     # Map back to the original html, and expand to enclose any partially included word links
