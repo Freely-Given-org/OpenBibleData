@@ -70,12 +70,15 @@ pub const NARROW_NON_BREAK_SPACE: char = '\u{202F}';
 /// The letters are listed explicitly (rather than using \p{L}) so that OET-LV markers
 /// like '˓…˒' and separators like '÷' and '=' stay outside the link.
 /// '?' only occurs inside an alternative form, e.g., 'Babulōn/(Bāⱱel?)¦150444'.
+/// The number group can hold several '+'-joined numbers, e.g., 'Israelis¦25551+25552',
+/// where one OET-RV word translates several source words.
 pub static LINKED_WORD_REGEX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new("([-¬A-za-z0-9,'’ḨŌⱤḩⱪşţʦⱱĀĒāēéīōūəʸʼˊ/()ₐₑᵢₒᵤŞŢⱩĪŪ?]+)¦([1-9][0-9]{0,5})").unwrap()
+    Regex::new("([-¬A-za-z0-9,'’ḨŌⱤḩⱪşţʦⱱĀĒāēéīōūəʸʼˊ/()ₐₑᵢₒᵤŞŢⱩĪŪ?]+)¦([1-9][0-9]{0,5}(?:\\+[1-9][0-9]{0,5})*)").unwrap()
 });
 
 static DC_LINKED_WORD_REGEX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"([\p{L}\p{M}\p{N},'’ʼˊ/()¬-]+)¦([1-9][0-9]*)").unwrap()
+    // Any further '+'-joined numbers (one word translating several source words) are consumed but not linked
+    Regex::new(r"([\p{L}\p{M}\p{N},'’ʼˊ/()¬-]+)¦([1-9][0-9]*)(?:\+[1-9][0-9]*)*").unwrap()
 });
 
 // DC tables use STEPBible/Robinson codes, not the NT table's positional codes.
@@ -885,13 +888,18 @@ pub fn liven_esfm_word_links(
     let mut colourisations_added = 0usize;
     for captures in LINKED_WORD_REGEX.captures_iter(&text) {
         let word = captures.get(1).unwrap().as_str();
-        let digits = captures.get(2).unwrap().as_str();
+        let all_digits = captures.get(2).unwrap().as_str();
         let whole_match = captures.get(0).unwrap();
+
+        result.push_str(&text[last_end..whole_match.start()]);
+
+        // 'word¦N+M' means that one (OET-RV) word translates several source words:
+        //  we link to the first one, but list them all in the title
+        let mut linked_words: Vec<(String, String, Option<String>)> = Vec::with_capacity(1);
+        for digits in all_digits.split('+') {
         let word_number: i64 = digits
             .parse()
             .map_err(|e| format!("AssertionError: bad word number '{digits}': {e}"))?;
-
-        result.push_str(&text[last_end..whole_match.start()]);
 
         let row = get_row(word_number)?;
         let fields: Vec<&str> = row.split('\t').collect();
@@ -1018,6 +1026,10 @@ pub fn liven_esfm_word_links(
 
             (filename, title_guts, ot_class.map(str::to_string))
         };
+        linked_words.push((filename, title_guts, class_name));
+        }
+        let title_guts = linked_words.iter().map(|linked| linked.1.as_str()).collect::<Vec<&str>>().join(" + ");
+        let (filename, _, class_name) = linked_words.swap_remove(0);
 
         let class_attr = class_name
             .as_ref()
@@ -1869,6 +1881,27 @@ mod tests {
             "<a title=\"καὶ (kai, ABCDGfghi)\" href=\"../ref/GrkWrd/MRKc1v1w1.htm#Top\" class=\"grkGen\">And</a>"
         );
         assert_eq!(colourisations_added, 1);
+    }
+
+    #[test]
+    fn test_liven_wordlink_multiple_numbers() {
+        // 'Israelis¦11+12': one English word translating two source words
+        //  links to the first word and lists both in the title
+        let row1 = nt_row("MRK_1:1w1", "καὶ", "kai", "1", "24560", "C", "ABCDGfghi");
+        let row2 = nt_row("MRK_1:1w2", "καὶ", "kai", "1", "24560", "C", "ABCDGfghi");
+        let get_row = make_get_row(vec![(11, row1), (12, row2)]);
+        let outcome = liven_esfm_word_links("both¦11+12, then", 1, true, &get_row, &IDENTITY_NFC, true).unwrap();
+        let WordlinkOutcome::Livened { text, transliterations_added, .. } = outcome
+        else {
+            panic!("Expected Livened, got {outcome:?}");
+        };
+        assert_eq!(transliterations_added, 1);
+        assert_eq!(
+            text,
+            "<a title=\"καὶ (kai, ABCDGfghi) + καὶ (kai, ABCDGfghi)\" href=\"../ref/GrkWrd/MRKc1v1w1.htm#Top\" class=\"grkGen\">both</a>, then"
+        );
+        let captures = LINKED_WORD_REGEX.captures("Israelis¦25551+25552.").unwrap();
+        assert_eq!((&captures[1], &captures[2]), ("Israelis", "25551+25552"));
     }
 
     #[test]

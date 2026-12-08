@@ -112,7 +112,7 @@ EXPECTED_OET_RV_NAMES_TSV_HEADER = 'TraditionalName\tSegment\tSimplifiedTranslit
 # Globals
 # Prepopulate the word set with our exceptions
 INITIAL_BIBLE_WORD_LIST = ['3.0','UTF','USFM', '©', 'CC0',
-                    'OET','ESFM','v0.6','Freely-Given.org','WORDTABLE','table.tsv', # in BSB and MSB with word-file tables
+                    'OET','ESFM','v0.6','v0.7','Freely-Given.org','WORDTABLE','table.tsv', # in BSB and MSB with word-file tables
                     'EN','ENG',
                     'eBible.org','kjv.sfm',
                     'b','c','d','e',
@@ -1012,7 +1012,7 @@ def spellCheckAndMarkHTMLText( versionAbbreviation:str, ref:str, HTMLTextToCheck
         if '¦' in word:
             assert word.count( '¦' ) == 1, f"{word=} @ {location}"
             word, number = word.split( '¦', 1 )
-            assert number.isdigit(), f"'{word}¦{number}' from '{HTMLTextToCheck}' @ {location}"
+            assert all( part.isdigit() for part in number.split( '+' ) ), f"'{word}¦{number}' from '{HTMLTextToCheck}' @ {location}"
         # Get rid of possessives (using straight apostrophe ')
         if word.endswith("'"): word = word[:-1]
         elif word.endswith("'s"): word = word[:-2]

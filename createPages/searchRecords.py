@@ -106,7 +106,7 @@ def entryFields(entries, version=None, reference=None):
         if text:
             if version:
                 from openbibledata_rust import convertVerseEntryListToHtml, do_OET_RV_HTMLcustomisations, do_OET_LV_HTMLcustomisations
-                adjusted = re.sub(r'¦\d+', '', entry.getAdjustedText())
+                adjusted = re.sub(r'¦\d+(?:\+\d+)*', '', entry.getAdjustedText())
                 rendered = convertVerseEntryListToHtml(2, version, reference, 'dictVerse', [],
                     [SimpleNamespace(marker='v~',full_text=adjusted,clean_text=text)],
                     basicOnly=True,colouriseWordClasses=False)

@@ -449,7 +449,7 @@ def createOETInterlinearVerseInner( level:int, BBB:str, c:int, v:int, state:Stat
         # These titles have no whole-verse mapping. Their ESFM links still
         # identify the exact Hebrew rows, even when the LV stores them in v1.
         nativeWordNumbers = tuple(sorted({int(n) for entry in lvVerseEntryList + rvVerseEntryList
-            if entry.getMarker() == 'd' for n in re.findall(r'¦(\d+)', entry.getOriginalText() or '')}))
+            if entry.getMarker() == 'd' for n in re.findall(r'(?:¦|(?<=\d)\+)(\d+)', entry.getOriginalText() or '')})) # Includes '+'-joined extra numbers like ¦25551+25552
     # Handle (SIL and uW) translation notes and (Tyndale) study notes
     sotnHtml = getFormattedSILOpenTranslationNotes( level, BBB, C, V, 'interlinearVerse', state )
     if sotnHtml: sotnHtml = f'<div class="SOTN"><b>SIL Open Translator’s Notes</b>: {sotnHtml}</div><!--end of SOTN-->\n'
@@ -505,12 +505,13 @@ def createOETInterlinearVerseInner( level:int, BBB:str, c:int, v:int, state:Stat
             logging.warning( f"OET-RV {BBB} {c}:{v} word/number split failed on '{extendedWord}'" )
             # print( f"OET-RV {BBB} {c}:{v} {text=} {lvEnglishWordList=}")
             continue
-        number = getPositiveLeadingInt( numberStr )
-        if number < 1 or number >= len(wordTable):
-            logging.critical( f"OET-RV {BBB} {c}:{v} word/number out of range from '{extendedWord}'" )
-            # print( f"OET-RV {BBB} {c}:{v} {text=} {rvEnglishWordList=}")
-        else:
-            rvEnglishWordDict[number].append( word )
+        for numberPart in numberStr.split( '+' ): # e.g., 'Israelis¦25551+25552' where one RV word translates several source words
+            number = getPositiveLeadingInt( numberPart )
+            if number < 1 or number >= len(wordTable):
+                logging.critical( f"OET-RV {BBB} {c}:{v} word/number out of range from '{extendedWord}'" )
+                # print( f"OET-RV {BBB} {c}:{v} {text=} {rvEnglishWordList=}")
+            else:
+                rvEnglishWordDict[number].append( word )
 
     haveVariants = NT and any(wordTable[n].split('\t')[7] != 'X' for n in nativeWordNumbers)
 

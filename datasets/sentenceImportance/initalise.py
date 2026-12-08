@@ -612,7 +612,7 @@ def get_English_reference_text_critical_footnote_score( verseEntryList, BBB:str,
 
 NOTES_REGEX = re.compile( r'\\[fx]\s.*?\\[fx]\*', re.DOTALL )
 WJ_BLOCK_REGEX = re.compile( r'\\wj(?!\*).*?\\wj\*', re.DOTALL )
-WORD_NUMBER_REGEX = re.compile( r'¦\d+' )
+WORD_NUMBER_REGEX = re.compile( r'¦\d+(?:\+\d+)*' ) # Also '¦25551+25552' where one word translates several source words
 MARKUP_TOKEN_REGEX = re.compile( r'\\\+?[a-z0-9]{1,4}\*?' )
 def to_plain_text( text ):
     """

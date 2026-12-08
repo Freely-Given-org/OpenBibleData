@@ -26,7 +26,7 @@ NOTE_REGEX = re.compile(r'\\(f|x) .*?\\\1\*', re.DOTALL) # Footnotes and cross-r
 ALTERNATIVE_REGEX = re.compile(r'\\\+?add !.*?\\\+?add\*', re.DOTALL) # e.g., `\add !(Simon¦5595,\add*` alternative names
 SUP_REGEX = re.compile(r'\\\+?sup\*? ?')
 MARKER_REGEX = re.compile(r'\\\+?[a-z]+[0-9]*\*?')
-LINKED_WORD_REGEX = re.compile(r'([^\s¦—–]+)¦([1-9][0-9]*)') # Like the Rust livening, only link the part after any dash
+LINKED_WORD_REGEX = re.compile(r'([^\s¦—–]+)¦([1-9][0-9]*(?:\+[1-9][0-9]*)*)') # Like the Rust livening, only link the part after any dash; '+' joins several numbers for one RV word
 LEADING_CHARS = '“‘"([{—–-≈*@#%&<>^≡→?⇔!$+=¬/'
 TRAILING_CHARS = '”"),.;:?!]}—–'
 
@@ -51,14 +51,15 @@ def extractRVRenderings( esfmText:str ) -> dict[int,str]:
     text = MARKER_REGEX.sub( ' ', text )
     words, lastEnds = defaultdict(list), {}
     for match in LINKED_WORD_REGEX.finditer( text ):
-        rowNumber = int( match[2] )
         word = tidyRVWord( match[1] )
         if not word: continue
-        if rowNumber in lastEnds:
-            between = text[lastEnds[rowNumber]:match.start()]
-            words[rowNumber].append( '…' if re.search( r'\w', between ) else '' )
-        words[rowNumber].append( word )
-        lastEnds[rowNumber] = match.end()
+        for rowNumberStr in match[2].split( '+' ): # e.g., 'Israelis¦25551+25552' renders both rows
+            rowNumber = int( rowNumberStr )
+            if rowNumber in lastEnds:
+                between = text[lastEnds[rowNumber]:match.start()]
+                words[rowNumber].append( '…' if re.search( r'\w', between ) else '' )
+            words[rowNumber].append( word )
+            lastEnds[rowNumber] = match.end()
     return {rowNumber: ' '.join( word for word in wordList if word )
                 for rowNumber, wordList in words.items()}
 

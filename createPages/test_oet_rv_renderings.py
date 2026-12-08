@@ -6,6 +6,7 @@
 CHANGELOG:
     2026-11-24 Created.
     2026-11-25 Check repeated renderings are shown past the first limit.
+    2026-12-08 Check '+'-joined numbers (one RV word translating several source words).
 """
 import unittest
 
@@ -30,6 +31,10 @@ class ExtractRVRenderingsTests(unittest.TestCase):
 
     def test_only_the_part_after_a_dash_is_linked(self):
         self.assertEqual( extractRVRenderings( 'himself—once¦5 for¦5 everyone¦5' )[5], 'once for everyone' )
+
+    def test_one_word_for_several_source_words(self):
+        renderings = extractRVRenderings( r'\v 7 the Israelis¦25551+25552 heard¦25553' )
+        self.assertEqual( (renderings[25551], renderings[25552], renderings[25553]), ('Israelis', 'Israelis', 'heard') )
 
     def test_tidy_word(self):
         self.assertEqual( tidyRVWord( '“Where’s' ), 'Where’s' )

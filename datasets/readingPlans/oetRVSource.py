@@ -49,7 +49,7 @@ PARAGRAPH_MARKERS = {'p','m','pi1','pi2','mi','b','nb_never','li1','pc','cl'} # 
 MINOR_HEADING_MARKERS = {'s2','s3','s4','sr','d','qa','sp','r','mr'}
 SECTION_MARKERS = {'s1','ms1'}
 
-WORD_NUMBER_REGEX = re.compile( r'¦\d+' )
+WORD_NUMBER_REGEX = re.compile( r'¦\d+(?:\+\d+)*' ) # Also '¦25551+25552' where one word translates several source words
 FOOTNOTE_REGEX = re.compile( r'\\f .+?\\f\*' )
 XREF_REGEX = re.compile( r'\\x .+?\\x\*' )
 ADD_PREFIX_REGEX = re.compile( r'(?<=\\add )[≈*#!?<>^@$%&~=+]+' )

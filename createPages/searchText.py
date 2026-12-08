@@ -136,6 +136,6 @@ def usfmText(value):
 
 
 def cleanText(value):
-    value = re.sub(r'¦\d+', '', value)
+    value = re.sub(r'¦\d+(?:\+\d+)*', '', value)
     value = value.replace('_', ' ').replace('=', ' ').replace('◙', '')
     return ' '.join(value.split())
