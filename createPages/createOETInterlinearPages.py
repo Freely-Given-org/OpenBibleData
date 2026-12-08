@@ -70,6 +70,7 @@ TODO:
     2026-11-20 Show Ya’akov/(James) in chapter lists now that the OET abbreviation is Yak.
     2026-11-22 Drop the parentheses around traditional names in OET book-link hover titles.
     2026-11-27 Show any traditional book abbreviation in the chapter/verse lists, e.g., '2 Kef (2 Pet)'.
+    2026-12-08 Don't mistake a nested marker after an OET-RV word number (e.g., 'break¦243415\\+add*') for a further '+'-joined number.
 """
 from pathlib import Path
 import os
@@ -505,8 +506,14 @@ def createOETInterlinearVerseInner( level:int, BBB:str, c:int, v:int, state:Stat
             logging.warning( f"OET-RV {BBB} {c}:{v} word/number split failed on '{extendedWord}'" )
             # print( f"OET-RV {BBB} {c}:{v} {text=} {lvEnglishWordList=}")
             continue
-        for numberPart in numberStr.split( '+' ): # e.g., 'Israelis¦25551+25552' where one RV word translates several source words
-            number = getPositiveLeadingInt( numberPart )
+        # Only take the leading number sequence, e.g., 'Israelis¦25551+25552' where one RV word translates several source words,
+        #   but not 'break¦243415\+add*)\qs*' where the '+' belongs to a following nested marker
+        numbersMatch = re.match( r'[0-9]+(?:\+[0-9]+)*', numberStr )
+        if not numbersMatch:
+            logging.critical( f"OET-RV {BBB} {c}:{v} no word number found in '{extendedWord}'" )
+            continue
+        for numberPart in numbersMatch[0].split( '+' ):
+            number = int( numberPart )
             if number < 1 or number >= len(wordTable):
                 logging.critical( f"OET-RV {BBB} {c}:{v} word/number out of range from '{extendedWord}'" )
                 # print( f"OET-RV {BBB} {c}:{v} {text=} {rvEnglishWordList=}")
