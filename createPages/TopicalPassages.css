@@ -94,6 +94,9 @@ p.mainSectionHeading { font-size:1.6em; }
 /* p.sectionHeading + p.alternateHeading { margin-top:-1.2em; } */
 /* p.alt_s1 { margin-top:0.1em; margin-bottom:0; text-align:right; font-size:0.6em; color:silver; font-weight:bold; } */
 /* p.alt_r { margin-top:0.1em; margin-bottom:0; text-align:right; font-size:0.5em; color:silver; } */
+p.PromisedLand { color:gold; }
+p.FullKingdom { color:blue; }
+p.NorthernKingdom { color:purple; }
 p.SouthernKingdom { color:green; }
 p.BothKingdoms { color:orange; }
 
@@ -124,6 +127,7 @@ span.c { font-size:1.1em; color:green; }
 span.cPsa { font-size:1.6em; font-weight:bold; color:green; }
 span.v { vertical-align:super; font-size:0.5em; color:red; }
 span.s1cv { vertical-align:super; font-size:0.8em; color:pink; }
+small.versificationRef {}
 p.d { font-style:italic; }
 p.sp { font-weight:bold; } /* Speaker */
 p.p { text-indent:0.5em; margin-top:0.2em; margin-bottom:0.2em; }
@@ -198,7 +202,7 @@ span.fnText { }
 /* span.fm { vertical-align:super; } */
 /* span.fp {} */
 /* span.fq { font-style:italic; } */
-/* span.fqa { font-style:italic; } */
+span.fqa { font-style:italic; }
 span.ft {}
 /* span.fv { vertical-align:super; } */
 /* span.fw {} */
