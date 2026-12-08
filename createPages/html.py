@@ -135,6 +135,7 @@ CHANGELOG:
     2026-11-20 Don't underline the preceding space when a hideable book (e.g., INT/FRT) is selected.
     2026-11-30 Add compareMSBWithBSB() which ignores Greek/Hebrew word links when comparing.
     2026-12-08 Add readingPlansIndex and readingPlan page types.
+    2026-12-08 Recognise table/tr/th/td/ul/label/details.class selectors in the Python CSS loader, matching Rust.
 """
 import logging
 import re
@@ -487,6 +488,12 @@ def preloadCSSStyles() -> None:
 # end of html.preloadCSSStyles
 
 
+# Elements whose element.class selectors are recognised generically
+#   (the same class may start several lines, e.g., 'table.plan {' then 'table.plan td {').
+#   Hand-kept in step with Rust missing_styles::GENERIC_CLASSED_ELEMENTS.
+GENERIC_CLASSED_ELEMENTS = ('table', 'tr', 'th', 'td', 'ul', 'label', 'details')
+GENERIC_CLASS_NAME_END_REGEX = re.compile( r'[ :,{\[]' )
+
 def loadCSSStyles( lsStylesheetName:str ) -> dict[str,bool|list[str]]:
     """
     Load the stylesheet and cache it for next time.
@@ -624,6 +631,13 @@ def loadCSSStyles( lsStylesheetName:str ) -> dict[str,bool|list[str]]:
                 assert elementName not in lsStyleDict[className]
                 lsStyleDict[className].append( elementName )
                 lsStyleDict[f'used_{className}'] = False
+            elif (elementName := ssLine.split( '.', 1 )[0]) in GENERIC_CLASSED_ELEMENTS:
+                # e.g., 'td.plnDay { ...', 'table.plan td {', 'details.plnSettings summary {'
+                className = GENERIC_CLASS_NAME_END_REGEX.split( ssLine[len(elementName)+1:], 1 )[0]
+                assert className, f"{elementName} class missing in {lsStylesheetName=} {ssLine=}"
+                if elementName not in lsStyleDict[className]:
+                    lsStyleDict[className].append( elementName )
+                    lsStyleDict[f'used_{className}'] = False
             elif ssLine.startswith( '.' ):
                 className = ssLine[1:].split( ' ', 1 )[0]
                 # print( f"    {className=} {ssLine[len(className)+2:]=}")

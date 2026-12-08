@@ -5,6 +5,7 @@
 
 CHANGELOG:
     2026-12-08 First version.
+    2026-12-08 Check the generated pages' classes are all in the stylesheets.
 """
 import json
 from pathlib import Path
@@ -17,6 +18,7 @@ import createPlanPages
 from createPlanPages import PLANS, PLANS_FOLDER, NUM_DAYS, parsePlanReference, referenceDisplayText, \
                             loadPlan, readingLinks, makePlanData, makePlanTableHtml, createPlanPages as createThePlanPages
 from test_makeTop import get_stub_state
+from openbibledata_rust import checkHtmlForMissingStyles
 
 
 def fakeSectionEntry( n, startC, startV, endC, endV, name ):
@@ -150,6 +152,11 @@ class CreatePagesTests( unittest.TestCase ):
                 planData = json.loads( dataJS[dataJS.index('] = ')+4:].rstrip().rstrip(';') )
                 self.assertEqual( len(planData), NUM_DAYS, planKey )
             self.assertRegex( myHtml, r'<script src="readingPlan\.js\?v=[0-9a-f]{12}"></script>' )
+
+            # Every class used (incl. table/td/ul/label/details ones) must be in the stylesheets
+            for pagePath in sorted( folder.glob('*.htm') ):
+                with self.subTest( page=pagePath.name ):
+                    self.assertEqual( checkHtmlForMissingStyles( pagePath.stem, pagePath.read_text(encoding='utf-8') ), [] )
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@
 //!     2026-10-23 Recognise small.class selectors used by verse-number mapping notes.
 //!     2026-11-01 Remove Pagefind handling and validate additional page stylesheets.
 //!     2026-11-01 Resolve cache-versioned stylesheet URLs to their local files.
+//!     2026-12-08 Recognise table/tr/th/td/ul/label/details.class selectors (used by reading plan pages).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
@@ -52,6 +53,13 @@ pub const PAGE_STYLESHEET_NAMES: [&str; 9] = [
     "BibleDict.css",
     "BibleSite.css",
 ];
+
+/// Elements whose `element.class` selectors are recognised generically.
+/// The same class may legitimately start several lines (e.g., `table.plan {`
+/// then `table.plan td {`), so repeats aren't treated as duplicates.
+///   (Hand-kept in step with Python html.GENERIC_CLASSED_ELEMENTS.)
+pub const GENERIC_CLASSED_ELEMENTS: [&str; 7] =
+    ["table", "tr", "th", "td", "ul", "label", "details"];
 
 /// Keep the Python `assert <cond>, <msg>` checks, gated by the strict-checking
 /// flag (which a non-strict build leaves unset, like Python running with -O).
@@ -307,6 +315,26 @@ pub fn parse_css_text(stylesheet_name: &str, text: &str) -> Result<ClassMap, Str
                 format!("a.{class_name} already in {stylesheet_name}"),
             )?;
             lst.insert("a".to_string());
+        } else if let Some((element_name, tail)) =
+            GENERIC_CLASSED_ELEMENTS.iter().find_map(|element_name| {
+                ss_line
+                    .strip_prefix(element_name)
+                    .and_then(|rest| rest.strip_prefix('.'))
+                    .map(|tail| (*element_name, tail))
+            })
+        {
+            // e.g., 'td.plnDay { ...', 'table.plan td {', 'details.plnSettings summary {'
+            let class_name = tail
+                .split([' ', ':', ',', '{', '['])
+                .next()
+                .unwrap_or("")
+                .to_string();
+            strict_check(
+                strict,
+                !class_name.is_empty(),
+                format!("{element_name} class missing in {ss_line:?}"),
+            )?;
+            map.entry(class_name).or_default().insert(element_name.to_string());
         } else if let Some(tail) = ss_line.strip_prefix('.') {
             let class_name = tail.split(' ').next().unwrap_or("").to_string();
             strict_check(
@@ -511,6 +539,39 @@ a.PLS { color:black; }\n\
         // '.wrkLst a {' is skipped entirely; '.hebVrb {' means any element
         assert!(!map.contains_key("wrkLst"));
         assert!(map["hebVrb"].contains(""));
+    }
+
+    #[test]
+    fn parses_generic_classed_elements() {
+        let css = "\
+table.plan { border-collapse:collapse; }\n\
+table.plan td { vertical-align:top; }\n\
+td.plnDay { text-align:right; }\n\
+td.plnRdgs {}\n\
+th.hdr:hover { color:red; }\n\
+tr.odd, tr.even { color:black; }\n\
+ul.plnList li { margin:0; }\n\
+label.plnChoice { display:block; }\n\
+details.plnSettings { margin:0; }\n\
+details.plnSettings summary { cursor:pointer; }\n\
+p.plnWords { color:grey; }\n\
+td.plnWords { color:grey; }\n";
+        // Tests run strict (debug_assertions), so a repeated 'table.plan' or 'details.plnSettings' must not fail
+        let map = parse_css_text("Test.css", css).unwrap();
+        assert_eq!(map["plan"], HashSet::from(["table".to_string()]));
+        assert!(map["plnDay"].contains("td"));
+        assert!(map["plnRdgs"].contains("td"));
+        assert!(map["hdr"].contains("th"));
+        assert!(map["odd"].contains("tr"));
+        assert!(map["plnList"].contains("ul"));
+        assert!(map["plnChoice"].contains("label"));
+        assert_eq!(map["plnSettings"], HashSet::from(["details".to_string()]));
+        assert_eq!(
+            map["plnWords"],
+            HashSet::from(["p".to_string(), "td".to_string()])
+        );
+        // 'td.plnDay' doesn't make the class valid on other elements
+        assert!(!map["plnDay"].contains(""));
     }
 
     #[test]
