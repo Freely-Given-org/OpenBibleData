@@ -91,6 +91,7 @@ CHANGELOG:
     2026-11-19 Make the UBS HOTTP details page (and clean its folder).
     2026-11-22 Drop the parentheses around traditional names in OET book-link hover titles.
     2026-11-25 Copy the OET wide logo and logo mark (linked from generated pages) from createPages/logos/.
+    2026-12-07 Include OET-RV FRT and INT (if loaded) in its books to process, so they're built and in its book navigation bar.
     2026-12-08 Add the reading Plans pages (pln/).
     2026-12-08 Only recommend the bySection mode on version index pages for versions with section headings.
 """
@@ -129,10 +130,10 @@ from html import makeTop, makeViewNavListParagraph, makeBottom, checkHtml, prelo
 from spellCheckEnglish import printSpellCheckSummary
 
 
-LAST_MODIFIED_DATE = '2026-11-25' # by RJH
+LAST_MODIFIED_DATE = '2026-12-08' # by RJH
 SHORT_PROGRAM_NAME = "createSitePages"
 PROGRAM_NAME = "OpenBibleData (OBD) Create Site Pages"
-PROGRAM_VERSION = '1.4.11'
+PROGRAM_VERSION = '1.5.0'
 PROGRAM_NAME_VERSION = f'{SHORT_PROGRAM_NAME} v{PROGRAM_VERSION}'
 
 DEBUGGING_THIS_MODULE = False # Adds debugging output
@@ -256,7 +257,12 @@ def _createSitePages() -> bool:
             #             state.BBBsToProcess[versionAbbreviation].append( BBB )
             # else: # not selectedVersesOnlyVersions
             if versionAbbreviation not in state.selectedVersesOnlyVersions:
-                state.BBBsToProcess[versionAbbreviation] = state.OET_RV_BOOK_LIST if versionAbbreviation=='OET-RV' else list( thisBible.books.keys() )
+                if versionAbbreviation == 'OET-RV':
+                    # OET_RV_BOOK_LIST only includes the front matter in test mode, but we want it whenever it was loaded
+                    state.BBBsToProcess[versionAbbreviation] = [BBB for BBB in ('FRT','INT')
+                                                                    if BBB in thisBible.books and BBB not in state.OET_RV_BOOK_LIST] \
+                                                                + state.OET_RV_BOOK_LIST
+                else: state.BBBsToProcess[versionAbbreviation] = list( thisBible.books.keys() )
                 state.BBBsToProcess[versionAbbreviation] = bookNavigationOrder(
                     state.BBBsToProcess[versionAbbreviation], versionAbbreviation )
                 state.BBBLinks[versionAbbreviation] = []
@@ -713,7 +719,7 @@ def _createOETMissingVersesPage( level:int, buildFolder:Path ) -> bool:
 <p class="note">The <em>Open English Translation Readers’ Version</em> uses the <b>◘</b> symbol
 to indicate places where we intentionally didn’t include the translation of an <b>entire</b> verse.
 This is not because we’re trying to trying to hide anything that was in the original scriptures,
-but rather it’s because the majority of scholars believe that the verse was added later by a scribe
+but rather it’s because the majority of scholars who’ve studied the ancient manuscripts believe that the verse was added later by a scribe
 and most likely was not written by the original author of the document or letter.</p>
 <p class="note">It’s clear that the oldest copies of the manuscripts that we have, are not the originals which were first dictated by their authors,
 but rather they’re copies made over the next few centuries.
@@ -726,22 +732,22 @@ especially in the New Testament era where scribes often were not professionals.<
 <ul>
 <li><a href="byC/JHN_C5.htm#V4">Yohan (John) 5:4</a>: For a messenger of the master went down into the pool and stirred up the water at certain times, and then the one having first stepped in after the stirring of the water was healed from whatever disease he suffered from.</li>
 <li><a href="bySec/JHN_S28.htm#V53">Yohan (John) 7:53–8:11</a>: Then each went to his own house. Now Yeshua went to the Mount of Olives. Now early in the morning he came to the temple again, and all the people came to him. Now the scribes and the Pharisees brought a woman caught in adultery, and they placed her in the middle. The priests say to him, testing him in order to have an accusation against him, Teacher, this woman has been caught in the act of adultery. Now in the law, Mosheh (Moses) commanded us to stone such ones, but what do you say now? But Yeshua, having bent down, began to write on the ground with his finger. But when they continued asking him questions, he stood up and said to them, Let the blameless one among you throw a stone at her first. And again, having stooped down, he wrote on the ground with his finger. But each of the Jews went out, beginning with the oldest, so that they all went out, and he was left alone, with the woman being in the midst. And Yeshua, having stood up, said to the woman, Where are they? Did no one condemn you? And she said to him, No one, master. And he said, Neither do I condemn you. Go, from now sin no longer.</li>
-<li><a href="byC/MRK_C7.htm#V16">Mark 7:16</a>: If anyone has ears to hear, let him hear.</li>
-<li><a href="byC/MRK_C9.htm#V44">Mark 9:44</a>: where their worm does not end, and the fire is not quenched.</li>
-<li><a href="byC/MRK_C9.htm#V46">Mark 9:46</a>: where their worm does not end, and the fire is not quenched.</li>
-<li><a href="byC/MRK_C11.htm#V26">Mark 11:26</a>: But if you do not forgive, neither will your father who is in the heavens forgive your trespasses.</li>
-<li><a href="byC/MRK_C15.htm#V28">Mark 15:28</a>: And the scripture was fulfilled that says, And he was counted with lawless ones. (<a href="byC/ISA_C53.htm#V12">Isa 53:12</a>)</li>
-<li><a href="byC/MAT_C16.htm#V2">Matthew 16:2–3</a>: Evening having come, you say, It will be fair weather, for the sky is red.’ And in early morning, ‘Today will be stormy, for the sky is red, being overcast. You know to interpret the face of the sky, but the signs of the times you are not able.</li>
-<li><a href="byC/MAT_C17.htm#V21">Matthew 17:21</a>: But this kind does not go out except by prayer and fasting.</li>
-<li><a href="byC/MAT_C18.htm#V11">Matthew 18:11</a>: For the son of man came to save the one that has been lost.</li>
-<li><a href="byC/MAT_C23.htm#V14">Matthew 23:14</a>: But woe to you, scribes and Pharisees, hypocrites, for you devour the houses of widows, also for a pretext praying at length. For this reason, you will receive greater judgment.</li>
-<li><a href="byC/LUK_C17.htm#V36">Luke 17:36</a>: Two in a field; one will be taken and the other will be left.</li>
-<li><a href="byC/LUK_C22.htm#V43">Luke 22:43–44</a>: And a messenger from heaven appeared to him, strengthening him. And being in agony, he was praying more earnestly, and his sweat became like drops of blood falling on the ground.</li>
-<li><a href="byC/LUK_C23.htm#V17">Luke 23:17</a>: But he had obligation to release to them one at every feast.</li>
-<li><a href="byC/ACT_C8.htm#V37">Acts 8:37</a>: And Philip said to him, If you believe from your whole heart, you will be saved. And answering he said, I believe in messiah, the son of God.</li>
-<li><a href="byC/ACT_C15.htm#V34">Acts 15:34</a>: But it seemed good to Silas for them to remain there, so only Yudas travelled.</li>
-<li><a href="byC/ACT_C24.htm#V6">Acts 24:6–8</a>: and we wanted to judge him according to our law, but Lysias, the chiliarch, coming with much force, took him away from our hands, commanding his accusers to come to you.</li>
-<li><a href="byC/ACT_C28.htm#V29">Acts 28:29</a>: And when he had said these things, the Jews went away, having a great dispute among themselves.</li>
+<li><a href="byC/MRK_C7.htm#V16">Markos (Mark) 7:16</a>: If anyone has ears to hear, let him hear.</li>
+<li><a href="byC/MRK_C9.htm#V44">Markos (Mark) 9:44</a>: where their worm does not end, and the fire is not quenched.</li>
+<li><a href="byC/MRK_C9.htm#V46">Markos (Mark) 9:46</a>: where their worm does not end, and the fire is not quenched.</li>
+<li><a href="byC/MRK_C11.htm#V26">Markos (Mark) 11:26</a>: But if you do not forgive, neither will your father who is in the heavens forgive your trespasses.</li>
+<li><a href="byC/MRK_C15.htm#V28">Markos (Mark) 15:28</a>: And the scripture was fulfilled that says, And he was counted with lawless ones. (<a href="byC/ISA_C53.htm#V12">Isa 53:12</a>)</li>
+<li><a href="byC/MAT_C16.htm#V2">Matay/Levi (Matthew) 16:2–3</a>: Evening having come, you say, It will be fair weather, for the sky is red.’ And in early morning, ‘Today will be stormy, for the sky is red, being overcast. You know to interpret the face of the sky, but the signs of the times you are not able.</li>
+<li><a href="byC/MAT_C17.htm#V21">Matay/Levi (Matthew) 17:21</a>: But this kind does not go out except by prayer and fasting.</li>
+<li><a href="byC/MAT_C18.htm#V11">Matay/Levi (Matthew) 18:11</a>: For the son of man came to save the one that has been lost.</li>
+<li><a href="byC/MAT_C23.htm#V14">Matay/Levi (Matthew) 23:14</a>: But woe to you, scribes and Pharisees, hypocrites, for you devour the houses of widows, also for a pretext praying at length. For this reason, you will receive greater judgment.</li>
+<li><a href="byC/LUK_C17.htm#V36">Lukas (Luke) 17:36</a>: Two in a field; one will be taken and the other will be left.</li>
+<li><a href="byC/LUK_C22.htm#V43">Lukas (Luke) 22:43–44</a>: And a messenger from heaven appeared to him, strengthening him. And being in agony, he was praying more earnestly, and his sweat became like drops of blood falling on the ground.</li>
+<li><a href="byC/LUK_C23.htm#V17">Lukas (Luke) 23:17</a>: But he had obligation to release to them one at every feast.</li>
+<li><a href="byC/ACT_C8.htm#V37">2 Lukas (Acts) 8:37</a>: And Philip said to him, If you believe from your whole heart, you will be saved. And answering he said, I believe in messiah, the son of God.</li>
+<li><a href="byC/ACT_C15.htm#V34">2 Lukas (Acts) 15:34</a>: But it seemed good to Silas for them to remain there, so only Yudas travelled.</li>
+<li><a href="byC/ACT_C24.htm#V6">2 Lukas (Acts) 24:6–8</a>: and we wanted to judge him according to our law, but Lysias, the chiliarch, coming with much force, took him away from our hands, commanding his accusers to come to you.</li>
+<li><a href="byC/ACT_C28.htm#V29">2 Lukas (Acts) 28:29</a>: And when he had said these things, the Jews went away, having a great dispute among themselves.</li>
 <li><a href="byC/ROM_C16.htm#V24">Romans 16:24</a>: The grace of our master Yeshua the messiah be with all of you. Amen.</li>
 </ul>
 '''
@@ -990,7 +996,7 @@ def _createSearchPage( level:int, buildFolder:Path, state:State ) -> bool:
 # end of createSitePages._createSearchPage
 
 
-def _createAboutPage( level:int, buildFolder:Path, state:State ) -> bool:
+def _createAboutPage( level:int, buildFolder:Path, state:State ) -> None:
     """
     Creates and saves the About OBD page.
     """
@@ -1080,7 +1086,7 @@ def _createAboutPage( level:int, buildFolder:Path, state:State ) -> bool:
 # end of createSitePages._createAboutPage
 
 
-def _createNewsPage( level:int, buildFolder:Path, state:State ) -> bool:
+def _createNewsPage( level:int, buildFolder:Path, state:State ) -> None:
     """
     Creates and saves the OBD News page.
     """
@@ -1094,7 +1100,7 @@ def _createNewsPage( level:int, buildFolder:Path, state:State ) -> bool:
 <ul>
 <li><b>2026-Dec-8</b>: We added four different <a href="{'../'*level}pln/">annual Bible reading plans</a> to the site.</li>
 <li><b>2026-Oct-17</b>: We fixed the annoying tendency of detecting a left/right (previous/next page) scroll when trying to do a vertical (up/down) scroll on a page.</li>
-<li><b>2026-Oct-1</b>: We added <em>Garth’s Hyper-literal Translation</em> as a helpful tool to look into the New Testament Greek.</li>
+<li><b>2026-Oct-1</b>: We added <a href="{'../'*level}GHT/"><em>Garth’s Hyper-literal Translation</em></a> as a helpful tool to look into the New Testament Greek.</li>
 <li><b>2026-Sep-19</b>: We added a more concise <a href="{'../'*level}lst/MRK/C1V1.htm#Top">‘simple verse list’</a> mode to display a list of verses with less formatting and whitespace, for easier comparisons of renderings (and probably easier copying/pasting as well).</li>
 <li><b>2026-Sep-5</b>: We added a pop-up settings panel to these pages, that now includes a DARK mode, plus LARGE-PRINT and other options, with more options & improvements likely to come as well.</li>
 <li><b>2026-Aug-25</b>: We now include a preliminary draft of unfoldingWord’s <a href="{'../'*level}ref/UHG">Hebrew</a> and <a href="{'../'*level}ref/UGG">Greek</a> grammars in our <a href="{'../'*level}ref">extensive reference section</a>.</li>
@@ -1125,7 +1131,7 @@ def _createNewsPage( level:int, buildFolder:Path, state:State ) -> bool:
 # end of createSitePages._createNewsPage
 
 
-def _createOETKeyPage( level:int, buildFolder:Path, state:State ) -> bool:
+def _createOETKeyPage( level:int, buildFolder:Path, state:State ) -> None:
     """
     Creates and saves the About OBD page.
     """

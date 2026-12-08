@@ -51,7 +51,7 @@ from openbibledata_rust import getOETBookName
 LAST_MODIFIED_DATE = '2026-12-08' # by RJH
 SHORT_PROGRAM_NAME = "createPlanPages"
 PROGRAM_NAME = "OpenBibleData createPlanPages functions"
-PROGRAM_VERSION = '0.10'
+PROGRAM_VERSION = '0.11'
 PROGRAM_NAME_VERSION = f'{SHORT_PROGRAM_NAME} v{PROGRAM_VERSION}'
 
 DEBUGGING_THIS_MODULE = False
@@ -66,7 +66,7 @@ WORDS_PER_MINUTE = 200 # Rough silent reading speed for estimating reading times
 # key, page filename, TSV filename, title, description
 PLANS = (
     ('traditional', 'Traditional.htm', 'traditionalPlan.tsv', 'Traditional reading plan',
-        'Each day has an Old Testament, a New Testament, a Psalms, and a Proverbs reading, reading through the 66 books in the usual order.'),
+        'Each day has a reading from the Hebrew scriptures (Old Testament), the Messianic update (New Testament), Songs/Psalms, and Proverbs—reading through the 66 books in the traditional English Protestant order.'),
     ('chronological', 'Chronological.htm', 'chronologicalPlan.tsv', 'Chronological reading plan',
         'The 66 books in rough chronological order (starting with creation), with the gospels read as a harmony and duplicated accounts dropped.'),
     ('traditionalExplorer', 'TraditionalExplorer.htm', 'traditionalExplorerPlan.tsv', 'Traditional explorer reading plan',
@@ -359,7 +359,7 @@ def createPlanPages( level:int, folder:Path, state:State ) -> bool:
             'Four 365-day Bible reading plans (traditional and chronological, with or without the deuterocanonical books) based on Open English Translation (OET) sections rather than chapters.') )
     indexHtml = f'''{top}{topLogoHtml}
 <h1 id="Top">Bible reading plans</h1>
-<p>These 365-day Bible reading plans are based on the sections of the <em>Open English Translation Readers’ Version</em> rather than on chapters. So, wherever possible, each day’s reading starts at an OET section heading, and no reading ever stops in the middle of a sentence.</p>
+<p>These 365-day Bible reading plans are based on the sections of the <em>Open English Translation Readers’ Version</em> rather than on chapter breaks (which are not always very logical). So, wherever possible, each day’s reading starts at an OET section heading, and no reading ever stops in the middle of a sentence.</p>
 <ul class="plnList">
 {planListHtml}
 </ul>
