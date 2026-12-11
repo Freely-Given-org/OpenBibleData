@@ -171,6 +171,7 @@ OTLemmaGlossesDict/OTLemmaGlossesCountDict are now populated during
     2026-11-26 List up to 150 (was 100) uses of an identical word form before truncating to the first 50.
     2026-11-26 Likewise list up to 150 (was 100) uses of a Greek or Hebrew lemma before truncating to the first 50.
     2026-11-26 Say 'this word form' rather than 'identical word form' in word-form occurrence headings.
+    2026-12-11 Move the UBS dictionary/handbook lines on Hebrew word pages from the top to below the companion-website note (as on Greek word pages).
 """
 from pathlib import Path
 import os
@@ -2179,7 +2180,7 @@ def create_Hebrew_word_page( level:int, hh:int, hebrewWord:str, columns_string:s
             level, BBB, C, V, f'HebWrd/{getHebrewWordpageFilename(hh,state)}'))
     word_output_filenames = {'words':f'words/{word_output_filename}', 'verses':f'verses/{word_output_filename}','both':f'both/{word_output_filename}' }
     wordsHtml = f'''<h2>Open English Translation (OET)</h2>\n<h1 id="Top">Hebrew wordlink #{hh}</h1>{f"{NEWLINE}<h2>{rowTypeField}</h2>" if rowTypeField else ''}
-{lexicalResourceLinks(level,'Heb',state,wordFields=columns_string.split(chr(9)))}<p class="pgNav">{prevLink}<b>{hebrewWordTitle}</b> <a title="Go to Hebrew word index" href="index.htm">⌂</a>{nextLink}{oetLink}{parallelLink}{interlinearLink}</p>{buttonBar}
+<p class="pgNav">{prevLink}<b>{hebrewWordTitle}</b> <a title="Go to Hebrew word index" href="index.htm">⌂</a>{nextLink}{oetLink}{parallelLink}{interlinearLink}</p>{buttonBar}
 <p class="link"><a title="Go to Open Scriptures Hebrew verse page" href="https://hb.OpenScriptures.org/structure/OshbVerse/index.html?b={OSISbookCode}&c={C}&v={V}">OSHB {ourTidyBbbWithNotes} {C}:{V}</a> <b>{hebrewWord}</b>{transliterationBit}{StrongsBit} {lemmaLinksStr}
 <br> {translationFields}{capsField if state.TEST_MODE_FLAG else ''}
 <br> {tidyMorphologyFields}{f'{NEWLINE}<br>  {semanticExtras}' if semanticExtras else ''}</p>{f'{NEWLINE}{focusedVerses}' if focusedVerses else ''}
@@ -2194,6 +2195,7 @@ This is all part of the commitment of the <em>Open English Translation</em> team
         other_count = 0
         thisWordNumberList = state.OETRefData['OTFormUsageDict'][(hebrewWord,morphology)]
         wordsHtml += wordOccurrenceBrowseLink(level,'Heb',columns_string.split('\t'),state)
+        wordsHtml += lexicalResourceLinks(level,'Heb',state,wordFields=columns_string.split('\t')) # Below the note (like Greek word pages)
         if numWordOETGlossesList > 1:
             wordGlossesStr = convert_Hebrew_word_gloss_spans( ', '.join(wordOETGlossesStrList) )
             assert '\\' not in wordGlossesStr
