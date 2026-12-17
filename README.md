@@ -1,5 +1,8 @@
 # Open Bible Data (OBD)
 
+[![Python version](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2FFreely-Given-org%2FOpenBibleData%2Fmain%2Fpyproject.toml&label=python)](https://github.com/Freely-Given-org/OpenBibleData/blob/main/pyproject.toml)
+[![Code licence](https://img.shields.io/github/license/Freely-Given-org/OpenBibleData?label=code%20licence)](https://github.com/Freely-Given-org/OpenBibleData/blob/main/LICENSE)
+
 Code and datasets for the OpenBibleData project
 
 This consists of three main components:
